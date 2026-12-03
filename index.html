@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costa Rica 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: allegro, da diario di viaggio, pratico in tasca
+   IDEA: un taccuino di viaggio illustrato, con la mappa cartoon come copertina
+   PICTURE: la mappa cartoon delle 6 tappe, grande in apertura
+   COLOUR and TYPE: mare #5BBFE6 dominante, verde foresta di supporto, giallo sole e rosso pin come accenti; Fredoka + Nunito
+   LAYOUT: colonna unica per il telefono, fasce a tutta larghezza, giorni come schede con data grande */
+:root{color-scheme:light dark;
+ --bg:light-dark(#FFFDF5,#0E2230);--paper:light-dark(#FFFFFF,#15303F);--ink:light-dark(#24343C,#EAF4F7);
+ --muted:light-dark(#3F535C,#C9DAE0);--line:light-dark(#24343C,#5E8DA3);--sea:light-dark(#5BBFE6,#1B5D7A);
+ --sea2:light-dark(#9BE1F5,#22708F);--green:light-dark(#2E9E5B,#5CCB86);--sun:#FFD166;--pin:#E63946;
+ --rust:light-dark(#C2410C,#FFB37A);--soft:light-dark(#F4EEDC,#1C3A4B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+
+.hero{background:linear-gradient(160deg,var(--sea2),var(--sea));padding-bottom:clamp(20px,3vw,36px)}
+.top{margin-bottom:18px}
+.hero h1{font-size:clamp(40px,8vw,52px);color:#123447}
+:root[data-theme=dark] .hero h1{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero h1{color:#fff}}
+.sub{font-weight:800;font-size:18px;color:#123447}
+:root[data-theme=dark] .sub{color:#EAF4F7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sub{color:#EAF4F7}}
+.count{display:flex;align-items:center;gap:16px;background:var(--sun);color:#24343C;border:3px solid #24343C;border-radius:22px;padding:10px 22px;box-shadow:5px 6px 0 #24343C;margin-bottom:22px}
+.count b{font-family:Fredoka,Nunito,sans-serif;font-size:clamp(64px,16vw,88px);line-height:1;font-weight:700}
+.count span{font-family:Fredoka,Nunito,sans-serif;font-size:clamp(20px,5vw,26px);font-weight:600;line-height:1.15}
+.count b:empty{display:none}
+.map{border:3px solid #24343C;border-radius:22px;overflow:hidden;box-shadow:6px 8px 0 #24343C;background:#5BBFE6}
+.map svg{display:block;width:100%;height:auto}
+.map.zoom{overflow:auto;max-height:80vh}.map.zoom svg{width:1150px;max-width:none}
+.zbtn{margin-top:14px;font:800 16px Nunito,sans-serif;color:#24343C;background:#fff;border:3px solid #24343C;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer;box-shadow:3px 4px 0 #24343C}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:900px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper);min-height:40px;display:inline-flex;align-items:center}
+nav a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--pin);outline-offset:2px}
+
+.h2row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h2{font-size:clamp(32px,6vw,40px)}
+.note{color:var(--muted);font-size:15px;font-weight:600}
+
+.days{display:grid;gap:14px}
+.day{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:14px;box-shadow:4px 5px 0 var(--line)}
+.day.today{border-color:var(--pin);box-shadow:4px 5px 0 var(--pin)}
+.date{text-align:center;background:var(--soft);border-radius:12px;padding:8px 0;align-self:start}
+.date b{display:block;font-family:Fredoka,sans-serif;font-size:32px;line-height:1}
+.date span{font-weight:800;color:var(--rust);font-size:15px}
+.day h3{font-size:21px;margin-bottom:2px}
+.day .stay{font-weight:700;color:var(--muted);font-size:15px}
+.day p{margin:6px 0 8px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 10px;border-radius:999px;background:var(--sun);color:#24343C;margin-left:6px;vertical-align:middle}
+.tag.oggi{background:var(--pin);color:#fff}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-weight:800;font-size:15px;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;display:inline-flex;align-items:center;gap:6px;background:var(--bg)}
+.links a::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--pin);border:2px solid #24343C}
+
+.sync{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--muted);margin:-8px 0 16px}
+.dot{width:10px;height:10px;border-radius:50%;background:#9AA9B0;flex:none}
+.dot.on{background:var(--green)}
+.bar{height:16px;border:3px solid var(--line);border-radius:999px;background:var(--paper);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.cols{columns:2 340px;column-gap:16px}
+.box{break-inside:avoid;background:var(--paper);border:3px solid var(--line);border-radius:16px;margin:0 0 16px;overflow:hidden}
+.box h3{font-size:19px;padding:10px 14px;background:var(--soft);border-bottom:3px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.box h3 small{font-family:Nunito,sans-serif;font-size:14px;color:var(--muted);font-weight:800;white-space:nowrap}
+ul.check{list-style:none;margin:0;padding:6px 8px}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:8px 6px;border-radius:10px;cursor:pointer;min-height:44px}
+.check input{appearance:none;flex:none;width:24px;height:24px;border:2.5px solid var(--line);border-radius:7px;background:var(--bg);margin:1px 0 0;display:grid;place-content:center;cursor:pointer}
+.check input:checked{background:var(--green);border-color:var(--green)}
+.check input:checked::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check b{display:block;font-weight:700}
+.check small{display:block;color:var(--muted);font-size:15px}
+.check input:checked+span b{text-decoration:line-through;text-decoration-color:var(--green);color:var(--muted)}
+.todo .box{max-width:620px}
+
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card ul{margin:0;padding-left:18px}.card li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1.5px solid var(--soft);vertical-align:top}
+th{font-size:14px;color:var(--muted)}
+td.d{font-weight:800;color:var(--rust);white-space:nowrap}
+td a{font-weight:800}
+.nowrap{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:24px 16px 40px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid var(--soft)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--muted);font-weight:700;font-size:13px}.stack td:empty{display:none}
+ .day{grid-template-columns:60px minmax(0,1fr);gap:12px;padding:12px}.date b{font-size:28px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero" id="mappa">
+ <div class="wrap">
+  <div class="top"><h1>Costa Rica</h1><div class="sub">3 – 14 gennaio 2027 · Pura vida!</div></div>
+  <div class="count" aria-live="polite"><b id="cnum"></b><span id="clabel">12 giorni di viaggio</span></div>
+  <div class="map" id="map"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mappa illustrata del viaggio in Costa Rica" viewBox="0 0 1600 1425">
+<defs>
+  <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#9BE1F5"/><stop offset="1" stop-color="#5BBFE6"/></linearGradient>
+  <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+    <circle cx="4" cy="4" r="2" fill="#ffffff" opacity="0.25"/></pattern>
+  <clipPath id="crclip"><path d="M1062,142 L1071,152 L1082,173 L1090,194 L1088,208 L1082,200 L1071,172 L1079,207 L1077,222 L1065,232 L1071,231 L1087,220 L1083,222 L1083,228 L1087,232 L1091,211 L1113,270 L1140,331 L1171,383 L1253,492 L1259,496 L1303,547 L1314,541 L1319,544 L1329,546 L1334,564 L1337,570 L1362,607 L1368,611 L1393,644 L1412,662 L1423,659 L1426,666 L1429,684 L1432,692 L1438,697 L1468,707 L1498,709 L1507,713 L1518,730 L1526,734 L1530,750 L1526,751 L1519,747 L1513,746 L1510,751 L1508,768 L1505,773 L1499,774 L1491,773 L1480,769 L1476,764 L1470,753 L1465,748 L1462,750 L1457,748 L1440,733 L1415,722 L1407,724 L1398,730 L1393,737 L1393,741 L1398,750 L1401,763 L1403,765 L1407,767 L1407,771 L1401,775 L1378,778 L1370,781 L1365,787 L1365,884 L1367,961 L1379,955 L1384,955 L1387,958 L1393,969 L1404,972 L1423,987 L1443,994 L1449,998 L1462,1021 L1456,1032 L1443,1039 L1398,1058 L1393,1061 L1389,1067 L1395,1071 L1395,1077 L1390,1082 L1378,1090 L1375,1094 L1373,1101 L1379,1112 L1393,1127 L1406,1149 L1409,1163 L1412,1193 L1410,1209 L1406,1221 L1396,1233 L1385,1239 L1373,1243 L1361,1249 L1342,1267 L1322,1278 L1319,1282 L1317,1287 L1322,1292 L1334,1298 L1342,1309 L1351,1307 L1354,1308 L1362,1312 L1365,1316 L1367,1330 L1390,1381 L1385,1410 L1379,1406 L1379,1399 L1385,1385 L1384,1379 L1354,1329 L1343,1318 L1291,1278 L1275,1264 L1287,1248 L1291,1247 L1292,1242 L1298,1236 L1300,1229 L1298,1223 L1281,1200 L1281,1193 L1297,1185 L1291,1184 L1278,1184 L1272,1182 L1269,1178 L1261,1161 L1264,1155 L1267,1155 L1272,1166 L1272,1171 L1275,1172 L1287,1167 L1287,1164 L1281,1161 L1275,1157 L1267,1146 L1264,1146 L1261,1151 L1253,1152 L1244,1150 L1236,1152 L1228,1140 L1222,1137 L1216,1140 L1203,1132 L1199,1125 L1202,1116 L1196,1116 L1197,1109 L1191,1105 L1182,1104 L1175,1101 L1172,1106 L1168,1104 L1163,1104 L1158,1112 L1152,1113 L1138,1111 L1132,1113 L1130,1121 L1133,1119 L1136,1119 L1152,1142 L1154,1149 L1166,1167 L1171,1170 L1194,1176 L1200,1179 L1205,1187 L1211,1191 L1216,1188 L1216,1203 L1213,1206 L1213,1209 L1219,1218 L1222,1233 L1220,1249 L1216,1261 L1206,1261 L1191,1255 L1175,1248 L1169,1242 L1182,1245 L1172,1241 L1166,1236 L1166,1242 L1141,1231 L1132,1230 L1097,1233 L1091,1230 L1076,1210 L1038,1175 L1035,1171 L1023,1166 L1021,1152 L1037,1128 L1043,1124 L1048,1122 L1052,1126 L1055,1123 L1065,1107 L1068,1104 L1063,1097 L1069,1089 L1082,1082 L1091,1080 L1091,1077 L1077,1076 L1069,1084 L1065,1087 L1063,1083 L1065,1075 L1071,1068 L1082,1063 L1087,1059 L1088,1054 L1087,1050 L1080,1047 L1076,1042 L1074,1035 L1082,1039 L1091,1041 L1087,1035 L1080,1032 L1076,1027 L1073,1026 L1068,1026 L1074,1022 L1068,1017 L1069,1012 L1080,1001 L1066,967 L1059,960 L1055,963 L1037,935 L1026,924 L1009,921 L1010,909 L1001,899 L987,892 L978,890 L943,858 L911,842 L904,838 L864,821 L861,821 L856,824 L853,821 L851,818 L845,821 L839,814 L831,813 L836,804 L830,793 L819,783 L808,779 L808,782 L814,784 L819,788 L808,786 L791,775 L767,773 L710,756 L699,755 L683,759 L677,758 L672,754 L668,744 L662,743 L665,750 L641,733 L637,721 L634,718 L624,713 L623,709 L623,704 L621,701 L615,701 L616,696 L615,683 L624,671 L627,664 L634,655 L635,649 L634,643 L606,606 L595,599 L595,593 L601,582 L590,573 L588,569 L591,563 L579,559 L540,563 L540,559 L553,557 L567,557 L567,554 L542,551 L531,547 L520,541 L507,530 L501,527 L492,520 L495,518 L487,514 L470,497 L453,487 L448,490 L442,487 L447,480 L442,478 L437,473 L430,476 L400,476 L392,473 L384,469 L374,458 L377,447 L369,438 L350,424 L353,433 L366,442 L369,453 L372,485 L378,493 L372,497 L372,504 L378,509 L391,514 L395,518 L402,530 L408,528 L409,530 L409,533 L402,533 L395,530 L395,533 L412,549 L439,559 L442,561 L445,560 L453,563 L470,573 L478,575 L486,575 L493,572 L514,587 L514,590 L506,592 L506,598 L511,605 L517,611 L514,612 L504,620 L511,623 L534,623 L534,626 L514,638 L509,647 L497,656 L493,668 L479,661 L473,661 L470,667 L478,678 L448,695 L437,729 L428,743 L425,743 L412,718 L372,661 L358,654 L356,651 L356,644 L346,633 L331,624 L285,607 L272,614 L268,613 L263,609 L254,607 L252,604 L249,602 L246,603 L244,605 L219,597 L209,596 L199,590 L194,590 L191,592 L188,592 L185,587 L188,578 L184,568 L138,513 L132,496 L128,488 L110,447 L107,427 L104,421 L114,411 L103,396 L98,393 L114,375 L117,367 L124,370 L131,359 L140,352 L137,344 L126,331 L132,328 L132,325 L126,325 L126,322 L131,321 L134,319 L137,310 L140,310 L146,315 L163,307 L173,307 L173,301 L176,297 L179,296 L182,289 L190,290 L202,276 L202,272 L193,265 L176,284 L176,280 L173,280 L173,278 L177,272 L185,268 L182,265 L179,268 L179,265 L185,262 L185,259 L182,259 L182,256 L188,250 L190,236 L188,207 L182,199 L166,193 L152,190 L146,195 L143,195 L129,181 L134,181 L132,175 L117,175 L104,170 L82,159 L67,157 L67,154 L76,152 L95,143 L104,142 L101,138 L96,136 L96,133 L117,132 L123,133 L124,136 L124,141 L123,144 L132,151 L134,151 L137,148 L137,145 L132,140 L137,137 L146,136 L156,136 L159,138 L162,142 L165,142 L168,141 L170,139 L170,136 L166,133 L166,130 L173,127 L176,123 L174,117 L170,112 L152,101 L152,99 L156,99 L165,91 L173,97 L182,97 L187,92 L185,86 L180,79 L173,74 L190,40 L202,24 L218,18 L230,24 L241,35 L255,43 L506,135 L515,136 L526,133 L602,82 L615,79 L623,82 L640,94 L657,95 L697,111 L710,127 L719,130 L724,131 L727,130 L755,112 L758,114 L760,117 L760,127 L763,130 L769,141 L774,145 L794,153 L799,156 L802,160 L811,164 L819,170 L820,182 L813,185 L809,189 L813,193 L823,202 L825,205 L830,202 L844,203 L848,202 L858,210 L862,212 L867,208 L870,208 L875,213 L886,207 L894,208 L898,203 L904,202 L909,205 L911,213 L937,233 L943,236 L948,235 L954,230 L957,230 L968,232 L979,220 L1010,209 L1038,202 L1054,194 L1055,182 L1051,167 L1051,144 L1054,142 L1062,142ZM419,505 L423,506 L425,508 L434,509 L434,512 L414,516 L408,515 L400,512 L395,507 L389,496 L402,493 L428,500 L428,503 L412,503 L419,505ZM953,1115 L959,1112 L965,1112 L964,1118 L960,1119 L953,1115Z"/></clipPath>
+</defs>
+<rect width="1600" height="1425" fill="url(#sea)"/>
+<rect width="1600" height="1425" fill="url(#dots)"/>
+
+<path d="M173,74 L151,65 L142,64 L135,60 L132,53 L129,37 L80,-20 L965,-20 L965,-10 L979,47 L988,70 L1001,90 L1006,101 L1015,117 L1027,126 L1034,144 L1041,142 L1040,138 L1046,136 L1055,139 L1062,142 L1054,142 L1051,144 L1051,167 L1055,182 L1054,194 L1038,202 L1010,209 L979,220 L968,232 L957,230 L954,230 L948,235 L943,236 L937,233 L911,213 L909,205 L904,202 L898,203 L894,208 L886,207 L875,213 L870,208 L867,208 L862,212 L858,210 L848,202 L837,202 L830,202 L825,205 L823,202 L813,193 L809,189 L813,185 L820,182 L819,170 L811,164 L802,160 L799,156 L794,153 L774,145 L769,141 L763,130 L760,127 L760,117 L758,114 L755,112 L727,130 L724,131 L719,130 L710,127 L697,111 L657,95 L640,94 L623,82 L615,79 L602,82 L526,133 L515,136 L506,135 L255,43 L241,35 L230,24 L218,18 L202,24 L190,40 L173,74Z" fill="#F4E4BC" stroke="#24343c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M1526,734 L1572,770 L1597,796 L1613,805 L1620,800 L1620,814 L1610,831 L1610,842 L1620,850 L1620,859 L1616,862 L1605,861 L1605,867 L1602,870 L1605,873 L1608,873 L1616,881 L1620,893 L1620,1291 L1600,1299 L1593,1297 L1586,1292 L1585,1287 L1593,1284 L1593,1281 L1586,1277 L1586,1269 L1582,1272 L1580,1284 L1572,1287 L1572,1290 L1577,1299 L1577,1302 L1569,1304 L1563,1302 L1552,1304 L1533,1299 L1504,1287 L1488,1284 L1471,1284 L1454,1287 L1423,1296 L1410,1304 L1400,1314 L1393,1329 L1395,1366 L1406,1395 L1406,1398 L1400,1404 L1398,1411 L1393,1415 L1385,1410 L1390,1381 L1367,1330 L1365,1316 L1362,1312 L1354,1308 L1351,1307 L1342,1309 L1334,1298 L1322,1292 L1317,1287 L1319,1282 L1322,1278 L1342,1267 L1361,1249 L1373,1243 L1385,1239 L1396,1233 L1406,1221 L1410,1209 L1412,1193 L1409,1163 L1406,1149 L1393,1127 L1379,1112 L1373,1101 L1375,1094 L1378,1090 L1390,1082 L1395,1077 L1395,1071 L1389,1067 L1393,1061 L1398,1058 L1443,1039 L1456,1032 L1462,1022 L1460,1017 L1449,998 L1443,994 L1423,987 L1404,972 L1393,969 L1387,958 L1384,955 L1379,955 L1367,961 L1365,884 L1365,787 L1370,781 L1378,778 L1401,775 L1407,771 L1407,767 L1403,765 L1401,763 L1398,750 L1393,741 L1393,737 L1398,730 L1407,724 L1415,722 L1440,733 L1457,748 L1462,750 L1465,748 L1470,753 L1476,764 L1480,769 L1499,774 L1505,773 L1508,768 L1510,751 L1513,746 L1519,747 L1526,751 L1530,750 L1526,734ZM1620,1326 L1607,1332 L1600,1329 L1594,1324 L1589,1318 L1586,1312 L1599,1312 L1620,1298ZM1616,1387 L1620,1377 L1620,1387 L1616,1387Z" fill="#F4E4BC" stroke="#24343c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M1062,142 L1071,152 L1082,173 L1090,194 L1088,208 L1082,200 L1071,172 L1079,207 L1077,222 L1065,232 L1071,231 L1087,220 L1083,222 L1083,228 L1087,232 L1091,211 L1113,270 L1140,331 L1171,383 L1253,492 L1259,496 L1303,547 L1314,541 L1319,544 L1329,546 L1334,564 L1337,570 L1362,607 L1368,611 L1393,644 L1412,662 L1423,659 L1426,666 L1429,684 L1432,692 L1438,697 L1468,707 L1498,709 L1507,713 L1518,730 L1526,734 L1530,750 L1526,751 L1519,747 L1513,746 L1510,751 L1508,768 L1505,773 L1499,774 L1491,773 L1480,769 L1476,764 L1470,753 L1465,748 L1462,750 L1457,748 L1440,733 L1415,722 L1407,724 L1398,730 L1393,737 L1393,741 L1398,750 L1401,763 L1403,765 L1407,767 L1407,771 L1401,775 L1378,778 L1370,781 L1365,787 L1365,884 L1367,961 L1379,955 L1384,955 L1387,958 L1393,969 L1404,972 L1423,987 L1443,994 L1449,998 L1462,1021 L1456,1032 L1443,1039 L1398,1058 L1393,1061 L1389,1067 L1395,1071 L1395,1077 L1390,1082 L1378,1090 L1375,1094 L1373,1101 L1379,1112 L1393,1127 L1406,1149 L1409,1163 L1412,1193 L1410,1209 L1406,1221 L1396,1233 L1385,1239 L1373,1243 L1361,1249 L1342,1267 L1322,1278 L1319,1282 L1317,1287 L1322,1292 L1334,1298 L1342,1309 L1351,1307 L1354,1308 L1362,1312 L1365,1316 L1367,1330 L1390,1381 L1385,1410 L1379,1406 L1379,1399 L1385,1385 L1384,1379 L1354,1329 L1343,1318 L1291,1278 L1275,1264 L1287,1248 L1291,1247 L1292,1242 L1298,1236 L1300,1229 L1298,1223 L1281,1200 L1281,1193 L1297,1185 L1291,1184 L1278,1184 L1272,1182 L1269,1178 L1261,1161 L1264,1155 L1267,1155 L1272,1166 L1272,1171 L1275,1172 L1287,1167 L1287,1164 L1281,1161 L1275,1157 L1267,1146 L1264,1146 L1261,1151 L1253,1152 L1244,1150 L1236,1152 L1228,1140 L1222,1137 L1216,1140 L1203,1132 L1199,1125 L1202,1116 L1196,1116 L1197,1109 L1191,1105 L1182,1104 L1175,1101 L1172,1106 L1168,1104 L1163,1104 L1158,1112 L1152,1113 L1138,1111 L1132,1113 L1130,1121 L1133,1119 L1136,1119 L1152,1142 L1154,1149 L1166,1167 L1171,1170 L1194,1176 L1200,1179 L1205,1187 L1211,1191 L1216,1188 L1216,1203 L1213,1206 L1213,1209 L1219,1218 L1222,1233 L1220,1249 L1216,1261 L1206,1261 L1191,1255 L1175,1248 L1169,1242 L1182,1245 L1172,1241 L1166,1236 L1166,1242 L1141,1231 L1132,1230 L1097,1233 L1091,1230 L1076,1210 L1038,1175 L1035,1171 L1023,1166 L1021,1152 L1037,1128 L1043,1124 L1048,1122 L1052,1126 L1055,1123 L1065,1107 L1068,1104 L1063,1097 L1069,1089 L1082,1082 L1091,1080 L1091,1077 L1077,1076 L1069,1084 L1065,1087 L1063,1083 L1065,1075 L1071,1068 L1082,1063 L1087,1059 L1088,1054 L1087,1050 L1080,1047 L1076,1042 L1074,1035 L1082,1039 L1091,1041 L1087,1035 L1080,1032 L1076,1027 L1073,1026 L1068,1026 L1074,1022 L1068,1017 L1069,1012 L1080,1001 L1066,967 L1059,960 L1055,963 L1037,935 L1026,924 L1009,921 L1010,909 L1001,899 L987,892 L978,890 L943,858 L911,842 L904,838 L864,821 L861,821 L856,824 L853,821 L851,818 L845,821 L839,814 L831,813 L836,804 L830,793 L819,783 L808,779 L808,782 L814,784 L819,788 L808,786 L791,775 L767,773 L710,756 L699,755 L683,759 L677,758 L672,754 L668,744 L662,743 L665,750 L641,733 L637,721 L634,718 L624,713 L623,709 L623,704 L621,701 L615,701 L616,696 L615,683 L624,671 L627,664 L634,655 L635,649 L634,643 L606,606 L595,599 L595,593 L601,582 L590,573 L588,569 L591,563 L579,559 L540,563 L540,559 L553,557 L567,557 L567,554 L542,551 L531,547 L520,541 L507,530 L501,527 L492,520 L495,518 L487,514 L470,497 L453,487 L448,490 L442,487 L447,480 L442,478 L437,473 L430,476 L400,476 L392,473 L384,469 L374,458 L377,447 L369,438 L350,424 L353,433 L366,442 L369,453 L372,485 L378,493 L372,497 L372,504 L378,509 L391,514 L395,518 L402,530 L408,528 L409,530 L409,533 L402,533 L395,530 L395,533 L412,549 L439,559 L442,561 L445,560 L453,563 L470,573 L478,575 L486,575 L493,572 L514,587 L514,590 L506,592 L506,598 L511,605 L517,611 L514,612 L504,620 L511,623 L534,623 L534,626 L514,638 L509,647 L497,656 L493,668 L479,661 L473,661 L470,667 L478,678 L448,695 L437,729 L428,743 L425,743 L412,718 L372,661 L358,654 L356,651 L356,644 L346,633 L331,624 L285,607 L272,614 L268,613 L263,609 L254,607 L252,604 L249,602 L246,603 L244,605 L219,597 L209,596 L199,590 L194,590 L191,592 L188,592 L185,587 L188,578 L184,568 L138,513 L132,496 L128,488 L110,447 L107,427 L104,421 L114,411 L103,396 L98,393 L114,375 L117,367 L124,370 L131,359 L140,352 L137,344 L126,331 L132,328 L132,325 L126,325 L126,322 L131,321 L134,319 L137,310 L140,310 L146,315 L163,307 L173,307 L173,301 L176,297 L179,296 L182,289 L190,290 L202,276 L202,272 L193,265 L176,284 L176,280 L173,280 L173,278 L177,272 L185,268 L182,265 L179,268 L179,265 L185,262 L185,259 L182,259 L182,256 L188,250 L190,236 L188,207 L182,199 L166,193 L152,190 L146,195 L143,195 L129,181 L134,181 L132,175 L117,175 L104,170 L82,159 L67,157 L67,154 L76,152 L95,143 L104,142 L101,138 L96,136 L96,133 L117,132 L123,133 L124,136 L124,141 L123,144 L132,151 L134,151 L137,148 L137,145 L132,140 L137,137 L146,136 L156,136 L159,138 L162,142 L165,142 L168,141 L170,139 L170,136 L166,133 L166,130 L173,127 L176,123 L174,117 L170,112 L152,101 L152,99 L156,99 L165,91 L173,97 L182,97 L187,92 L185,86 L180,79 L173,74 L190,40 L202,24 L218,18 L230,24 L241,35 L255,43 L506,135 L515,136 L526,133 L602,82 L615,79 L623,82 L640,94 L657,95 L697,111 L710,127 L719,130 L724,131 L727,130 L755,112 L758,114 L760,117 L760,127 L763,130 L769,141 L774,145 L794,153 L799,156 L802,160 L811,164 L819,170 L820,182 L813,185 L809,189 L813,193 L823,202 L825,205 L830,202 L844,203 L848,202 L858,210 L862,212 L867,208 L870,208 L875,213 L886,207 L894,208 L898,203 L904,202 L909,205 L911,213 L937,233 L943,236 L948,235 L954,230 L957,230 L968,232 L979,220 L1010,209 L1038,202 L1054,194 L1055,182 L1051,167 L1051,144 L1054,142 L1062,142ZM419,505 L423,506 L425,508 L434,509 L434,512 L414,516 L408,515 L400,512 L395,507 L389,496 L402,493 L428,500 L428,503 L412,503 L419,505ZM953,1115 L959,1112 L965,1112 L964,1118 L960,1119 L953,1115Z" transform="translate(9,11)" fill="#24343c" opacity="0.85"/>
+<path d="M1062,142 L1071,152 L1082,173 L1090,194 L1088,208 L1082,200 L1071,172 L1079,207 L1077,222 L1065,232 L1071,231 L1087,220 L1083,222 L1083,228 L1087,232 L1091,211 L1113,270 L1140,331 L1171,383 L1253,492 L1259,496 L1303,547 L1314,541 L1319,544 L1329,546 L1334,564 L1337,570 L1362,607 L1368,611 L1393,644 L1412,662 L1423,659 L1426,666 L1429,684 L1432,692 L1438,697 L1468,707 L1498,709 L1507,713 L1518,730 L1526,734 L1530,750 L1526,751 L1519,747 L1513,746 L1510,751 L1508,768 L1505,773 L1499,774 L1491,773 L1480,769 L1476,764 L1470,753 L1465,748 L1462,750 L1457,748 L1440,733 L1415,722 L1407,724 L1398,730 L1393,737 L1393,741 L1398,750 L1401,763 L1403,765 L1407,767 L1407,771 L1401,775 L1378,778 L1370,781 L1365,787 L1365,884 L1367,961 L1379,955 L1384,955 L1387,958 L1393,969 L1404,972 L1423,987 L1443,994 L1449,998 L1462,1021 L1456,1032 L1443,1039 L1398,1058 L1393,1061 L1389,1067 L1395,1071 L1395,1077 L1390,1082 L1378,1090 L1375,1094 L1373,1101 L1379,1112 L1393,1127 L1406,1149 L1409,1163 L1412,1193 L1410,1209 L1406,1221 L1396,1233 L1385,1239 L1373,1243 L1361,1249 L1342,1267 L1322,1278 L1319,1282 L1317,1287 L1322,1292 L1334,1298 L1342,1309 L1351,1307 L1354,1308 L1362,1312 L1365,1316 L1367,1330 L1390,1381 L1385,1410 L1379,1406 L1379,1399 L1385,1385 L1384,1379 L1354,1329 L1343,1318 L1291,1278 L1275,1264 L1287,1248 L1291,1247 L1292,1242 L1298,1236 L1300,1229 L1298,1223 L1281,1200 L1281,1193 L1297,1185 L1291,1184 L1278,1184 L1272,1182 L1269,1178 L1261,1161 L1264,1155 L1267,1155 L1272,1166 L1272,1171 L1275,1172 L1287,1167 L1287,1164 L1281,1161 L1275,1157 L1267,1146 L1264,1146 L1261,1151 L1253,1152 L1244,1150 L1236,1152 L1228,1140 L1222,1137 L1216,1140 L1203,1132 L1199,1125 L1202,1116 L1196,1116 L1197,1109 L1191,1105 L1182,1104 L1175,1101 L1172,1106 L1168,1104 L1163,1104 L1158,1112 L1152,1113 L1138,1111 L1132,1113 L1130,1121 L1133,1119 L1136,1119 L1152,1142 L1154,1149 L1166,1167 L1171,1170 L1194,1176 L1200,1179 L1205,1187 L1211,1191 L1216,1188 L1216,1203 L1213,1206 L1213,1209 L1219,1218 L1222,1233 L1220,1249 L1216,1261 L1206,1261 L1191,1255 L1175,1248 L1169,1242 L1182,1245 L1172,1241 L1166,1236 L1166,1242 L1141,1231 L1132,1230 L1097,1233 L1091,1230 L1076,1210 L1038,1175 L1035,1171 L1023,1166 L1021,1152 L1037,1128 L1043,1124 L1048,1122 L1052,1126 L1055,1123 L1065,1107 L1068,1104 L1063,1097 L1069,1089 L1082,1082 L1091,1080 L1091,1077 L1077,1076 L1069,1084 L1065,1087 L1063,1083 L1065,1075 L1071,1068 L1082,1063 L1087,1059 L1088,1054 L1087,1050 L1080,1047 L1076,1042 L1074,1035 L1082,1039 L1091,1041 L1087,1035 L1080,1032 L1076,1027 L1073,1026 L1068,1026 L1074,1022 L1068,1017 L1069,1012 L1080,1001 L1066,967 L1059,960 L1055,963 L1037,935 L1026,924 L1009,921 L1010,909 L1001,899 L987,892 L978,890 L943,858 L911,842 L904,838 L864,821 L861,821 L856,824 L853,821 L851,818 L845,821 L839,814 L831,813 L836,804 L830,793 L819,783 L808,779 L808,782 L814,784 L819,788 L808,786 L791,775 L767,773 L710,756 L699,755 L683,759 L677,758 L672,754 L668,744 L662,743 L665,750 L641,733 L637,721 L634,718 L624,713 L623,709 L623,704 L621,701 L615,701 L616,696 L615,683 L624,671 L627,664 L634,655 L635,649 L634,643 L606,606 L595,599 L595,593 L601,582 L590,573 L588,569 L591,563 L579,559 L540,563 L540,559 L553,557 L567,557 L567,554 L542,551 L531,547 L520,541 L507,530 L501,527 L492,520 L495,518 L487,514 L470,497 L453,487 L448,490 L442,487 L447,480 L442,478 L437,473 L430,476 L400,476 L392,473 L384,469 L374,458 L377,447 L369,438 L350,424 L353,433 L366,442 L369,453 L372,485 L378,493 L372,497 L372,504 L378,509 L391,514 L395,518 L402,530 L408,528 L409,530 L409,533 L402,533 L395,530 L395,533 L412,549 L439,559 L442,561 L445,560 L453,563 L470,573 L478,575 L486,575 L493,572 L514,587 L514,590 L506,592 L506,598 L511,605 L517,611 L514,612 L504,620 L511,623 L534,623 L534,626 L514,638 L509,647 L497,656 L493,668 L479,661 L473,661 L470,667 L478,678 L448,695 L437,729 L428,743 L425,743 L412,718 L372,661 L358,654 L356,651 L356,644 L346,633 L331,624 L285,607 L272,614 L268,613 L263,609 L254,607 L252,604 L249,602 L246,603 L244,605 L219,597 L209,596 L199,590 L194,590 L191,592 L188,592 L185,587 L188,578 L184,568 L138,513 L132,496 L128,488 L110,447 L107,427 L104,421 L114,411 L103,396 L98,393 L114,375 L117,367 L124,370 L131,359 L140,352 L137,344 L126,331 L132,328 L132,325 L126,325 L126,322 L131,321 L134,319 L137,310 L140,310 L146,315 L163,307 L173,307 L173,301 L176,297 L179,296 L182,289 L190,290 L202,276 L202,272 L193,265 L176,284 L176,280 L173,280 L173,278 L177,272 L185,268 L182,265 L179,268 L179,265 L185,262 L185,259 L182,259 L182,256 L188,250 L190,236 L188,207 L182,199 L166,193 L152,190 L146,195 L143,195 L129,181 L134,181 L132,175 L117,175 L104,170 L82,159 L67,157 L67,154 L76,152 L95,143 L104,142 L101,138 L96,136 L96,133 L117,132 L123,133 L124,136 L124,141 L123,144 L132,151 L134,151 L137,148 L137,145 L132,140 L137,137 L146,136 L156,136 L159,138 L162,142 L165,142 L168,141 L170,139 L170,136 L166,133 L166,130 L173,127 L176,123 L174,117 L170,112 L152,101 L152,99 L156,99 L165,91 L173,97 L182,97 L187,92 L185,86 L180,79 L173,74 L190,40 L202,24 L218,18 L230,24 L241,35 L255,43 L506,135 L515,136 L526,133 L602,82 L615,79 L623,82 L640,94 L657,95 L697,111 L710,127 L719,130 L724,131 L727,130 L755,112 L758,114 L760,117 L760,127 L763,130 L769,141 L774,145 L794,153 L799,156 L802,160 L811,164 L819,170 L820,182 L813,185 L809,189 L813,193 L823,202 L825,205 L830,202 L844,203 L848,202 L858,210 L862,212 L867,208 L870,208 L875,213 L886,207 L894,208 L898,203 L904,202 L909,205 L911,213 L937,233 L943,236 L948,235 L954,230 L957,230 L968,232 L979,220 L1010,209 L1038,202 L1054,194 L1055,182 L1051,167 L1051,144 L1054,142 L1062,142ZM419,505 L423,506 L425,508 L434,509 L434,512 L414,516 L408,515 L400,512 L395,507 L389,496 L402,493 L428,500 L428,503 L412,503 L419,505ZM953,1115 L959,1112 L965,1112 L964,1118 L960,1119 L953,1115Z" fill="#9AD86F" stroke="#24343c" stroke-width="5" stroke-linejoin="round"/>
+<g clip-path="url(#crclip)" opacity="0.55"><ellipse cx="1016" cy="746" rx="230" ry="120" transform="rotate(32 1016 746)" fill="#7CC35A"/><ellipse cx="649" cy="329" rx="260" ry="70" transform="rotate(-28 649 329)" fill="#7CC35A"/></g>
+<path d="M1300,330 q10,-9 20,0 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M1420,480 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M1250,120 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M1450,260 q10,-9 20,0 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M120,760 q10,-9 20,0 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M300,880 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M720,920 q10,-9 20,0 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M900,1120 q10,-9 20,0 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M760,1060 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M1350,1330 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M60,600 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<path d="M560,1380 q10,-9 20,0 q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+<text x="1395" y="400" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-style="italic" font-weight="700" font-size="30" fill="#1D6A8A" text-anchor="middle">Mar dei</text><text x="1395" y="434" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-style="italic" font-weight="700" font-size="30" fill="#1D6A8A" text-anchor="middle">Caraibi</text>
+<text x="200" y="905" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-style="italic" font-weight="700" font-size="32" fill="#1D6A8A" text-anchor="middle">Oceano Pacifico</text>
+<text x="900" y="42" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="22" letter-spacing="6" fill="#9C7A3C" text-anchor="middle">NICARAGUA</text>
+<text x="1500" y="1090" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="22" letter-spacing="6" fill="#9C7A3C" text-anchor="middle">PANAMÁ</text>
+<g transform="translate(1232.5049062984995,846.4979999999999) scale(1.0)"><path d="M-30 16 L-6 -20 L18 16 Z" fill="#6A994E" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/><path d="M-6 -20 L-14 -8 L-8 -10 L-4 -4 L0 -11 Z" fill="#fff" stroke="#24343c" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 16 L22 -8 L38 16 Z" fill="#7FB069" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/></g>
+<g transform="translate(1318.9964786703254,907.9020000000002) scale(0.85)"><path d="M-30 16 L-6 -20 L18 16 Z" fill="#6A994E" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/><path d="M-6 -20 L-14 -8 L-8 -10 L-4 -4 L0 -11 Z" fill="#fff" stroke="#24343c" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 16 L22 -8 L38 16 Z" fill="#7FB069" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/></g>
+<g transform="translate(367.58918258025255,206.14200000000028) scale(0.85)"><path d="M-30 16 L-6 -20 L18 16 Z" fill="#6A994E" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/><path d="M-6 -20 L-14 -8 L-8 -10 L-4 -4 L0 -11 Z" fill="#fff" stroke="#24343c" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 16 L22 -8 L38 16 Z" fill="#7FB069" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/></g>
+<g transform="translate(604.1436330171919,345.17820000000034) scale(0.9)"><path d="M-34 18 L-10 -22 L10 -22 L34 18 Z" fill="#B07D5B" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/><path d="M-10 -22 L-4 -10 L2 -16 L6 -8 L10 -22 Z" fill="#E76F51" stroke="#24343c" stroke-width="3" stroke-linejoin="round"/><g fill="#E8EEF1" stroke="#24343c" stroke-width="3"><circle cx="-2" cy="-34" r="8"/><circle cx="10" cy="-44" r="10"/><circle cx="-6" cy="-52" r="7"/></g></g><text x="604.1436330171919" y="381" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="17" fill="#24343c" text-anchor="middle">Arenal</text>
+<g transform="translate(807.3988280909794,460.5300000000003) scale(0.75)"><path d="M-34 18 L-10 -22 L10 -22 L34 18 Z" fill="#B07D5B" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/><path d="M-10 -22 L-4 -10 L2 -16 L6 -8 L10 -22 Z" fill="#E76F51" stroke="#24343c" stroke-width="3" stroke-linejoin="round"/><g fill="#E8EEF1" stroke="#24343c" stroke-width="3"><circle cx="-2" cy="-34" r="8"/><circle cx="10" cy="-44" r="10"/><circle cx="-6" cy="-52" r="7"/></g></g><text x="807.3988280909794" y="491" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="17" fill="#24343c" text-anchor="middle">Poás</text>
+<g transform="translate(972.1652734593055,557.4606000000003) scale(0.75)"><path d="M-34 18 L-10 -22 L10 -22 L34 18 Z" fill="#B07D5B" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/><path d="M-10 -22 L-4 -10 L2 -16 L6 -8 L10 -22 Z" fill="#E76F51" stroke="#24343c" stroke-width="3" stroke-linejoin="round"/><g fill="#E8EEF1" stroke="#24343c" stroke-width="3"><circle cx="-2" cy="-34" r="8"/><circle cx="10" cy="-44" r="10"/><circle cx="-6" cy="-52" r="7"/></g></g><text x="972.1652734593055" y="587" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="17" fill="#24343c" text-anchor="middle">Irazú</text>
+<g transform="translate(138.38651579491656,438.6) scale(1.0,1.0)"><path d="M0 30 C2 14 6 0 4 -18" fill="none" stroke="#8B5E3C" stroke-width="7" stroke-linecap="round"/><g fill="#2D9C5A" stroke="#24343c" stroke-width="3" stroke-linejoin="round"><path d="M4 -18 C-6 -30 -22 -28 -28 -18 C-18 -22 -8 -20 4 -18Z"/><path d="M4 -18 C14 -32 30 -30 34 -18 C24 -24 14 -22 4 -18Z"/><path d="M4 -18 C0 -34 8 -42 16 -42 C10 -34 8 -26 4 -18Z"/><path d="M4 -18 C-10 -16 -18 -6 -18 2 C-10 -8 -4 -12 4 -18Z"/></g><circle cx="6" cy="-16" r="4" fill="#8B5E3C" stroke="#24343c" stroke-width="2"/></g>
+<g transform="translate(302.72050330138154,635.9699999999997) scale(-0.9,0.9)"><path d="M0 30 C2 14 6 0 4 -18" fill="none" stroke="#8B5E3C" stroke-width="7" stroke-linecap="round"/><g fill="#2D9C5A" stroke="#24343c" stroke-width="3" stroke-linejoin="round"><path d="M4 -18 C-6 -30 -22 -28 -28 -18 C-18 -22 -8 -20 4 -18Z"/><path d="M4 -18 C14 -32 30 -30 34 -18 C24 -24 14 -22 4 -18Z"/><path d="M4 -18 C0 -34 8 -42 16 -42 C10 -34 8 -26 4 -18Z"/><path d="M4 -18 C-10 -16 -18 -6 -18 2 C-10 -8 -4 -12 4 -18Z"/></g><circle cx="6" cy="-16" r="4" fill="#8B5E3C" stroke="#24343c" stroke-width="2"/></g>
+<g transform="translate(1405.4880510421515,723.6900000000002) scale(0.9,0.9)"><path d="M0 30 C2 14 6 0 4 -18" fill="none" stroke="#8B5E3C" stroke-width="7" stroke-linecap="round"/><g fill="#2D9C5A" stroke="#24343c" stroke-width="3" stroke-linejoin="round"><path d="M4 -18 C-6 -30 -22 -28 -28 -18 C-18 -22 -8 -20 4 -18Z"/><path d="M4 -18 C14 -32 30 -30 34 -18 C24 -24 14 -22 4 -18Z"/><path d="M4 -18 C0 -34 8 -42 16 -42 C10 -34 8 -26 4 -18Z"/><path d="M4 -18 C-10 -16 -18 -6 -18 2 C-10 -8 -4 -12 4 -18Z"/></g><circle cx="6" cy="-16" r="4" fill="#8B5E3C" stroke="#24343c" stroke-width="2"/></g>
+<g transform="translate(1072.4954974106217,1008.7800000000003) scale(-0.8,0.8)"><path d="M0 30 C2 14 6 0 4 -18" fill="none" stroke="#8B5E3C" stroke-width="7" stroke-linecap="round"/><g fill="#2D9C5A" stroke="#24343c" stroke-width="3" stroke-linejoin="round"><path d="M4 -18 C-6 -30 -22 -28 -28 -18 C-18 -22 -8 -20 4 -18Z"/><path d="M4 -18 C14 -32 30 -30 34 -18 C24 -24 14 -22 4 -18Z"/><path d="M4 -18 C0 -34 8 -42 16 -42 C10 -34 8 -26 4 -18Z"/><path d="M4 -18 C-10 -16 -18 -6 -18 2 C-10 -8 -4 -12 4 -18Z"/></g><circle cx="6" cy="-16" r="4" fill="#8B5E3C" stroke="#24343c" stroke-width="2"/></g>
+<path d="M863,572 Q930,330 1123,310" fill="none" stroke="#24343c" stroke-width="11" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M863,572 Q930,330 1123,310" fill="none" stroke="#FFD166" stroke-width="5" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M1123,310 Q1150,530 970,639" fill="none" stroke="#24343c" stroke-width="11" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M1123,310 Q1150,530 970,639" fill="none" stroke="#FFD166" stroke-width="5" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M970,639 Q955,690 995,734" fill="none" stroke="#24343c" stroke-width="11" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M970,639 Q955,690 995,734" fill="none" stroke="#FFD166" stroke-width="5" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M995,734 Q1005,830 1022,919" fill="none" stroke="#24343c" stroke-width="11" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M995,734 Q1005,830 1022,919" fill="none" stroke="#FFD166" stroke-width="5" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M1022,919 Q930,905 849,815" fill="none" stroke="#24343c" stroke-width="11" stroke-linecap="round" stroke-dasharray="4 12"/>
+<path d="M1022,919 Q930,905 849,815" fill="none" stroke="#FFD166" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 12"/>
+<g transform="translate(923.0,376.0) rotate(42 29.0 29.0) scale(0.580)">
+  <path d="M50 6 C55 6 56 14 56 22 L56 38 L92 58 L92 66 L56 56 L56 78 L68 88 L68 94 L50 88 L32 94 L32 88 L44 78 L44 56 L8 66 L8 58 L44 38 L44 22 C44 14 45 6 50 6 Z"
+        fill="#fff" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/></g>
+<text x="985" y="452" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="18" fill="#24343c" text-anchor="start">volo</text>
+<path d="M725,575 L863,572" stroke="#24343c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path d="M1153,235 L1123,310" stroke="#24343c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path d="M1038,598 L970,639" stroke="#24343c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path d="M1063,718 L995,734" stroke="#24343c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path d="M1078,948 L1022,919" stroke="#24343c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path d="M735,830 L849,815" stroke="#24343c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+<rect x="402" y="531.0" width="330" height="104" rx="22" fill="#24343c" opacity="0.9"/>
+<rect x="395" y="523.0" width="330" height="104" rx="22" fill="#FFFDF5" stroke="#24343c" stroke-width="4"/>
+<circle cx="395" cy="575" r="52" fill="#FFE8A3" stroke="#24343c" stroke-width="4"/>
+<g transform="translate(357.0,537.0) rotate(0 38.0 38.0) scale(0.760)">
+  <rect x="14" y="44" width="20" height="36" rx="3" fill="#F7B267" stroke="#24343c" stroke-width="4"/>
+  <rect x="36" y="28" width="26" height="52" rx="3" fill="#F4845F" stroke="#24343c" stroke-width="4"/>
+  <rect x="64" y="40" width="22" height="40" rx="3" fill="#F7D488" stroke="#24343c" stroke-width="4"/>
+  <path d="M36 28 L49 14 L62 28" fill="#F25C54" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#24343c"><rect x="42" y="38" width="5" height="7"/><rect x="51" y="38" width="5" height="7"/>
+  <rect x="42" y="52" width="5" height="7"/><rect x="51" y="52" width="5" height="7"/>
+  <rect x="19" y="52" width="4" height="6"/><rect x="25" y="52" width="4" height="6"/>
+  <rect x="69" y="48" width="4" height="6"/><rect x="77" y="48" width="4" height="6"/></g>
+  <line x1="8" y1="81" x2="92" y2="81" stroke="#24343c" stroke-width="4" stroke-linecap="round"/></g>
+<circle cx="357" cy="537" r="19" fill="#E63946" stroke="#24343c" stroke-width="4"/>
+<text x="357" y="544" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="20" fill="#fff" text-anchor="middle">1</text>
+<text x="459" y="561" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="27" fill="#24343c">San José</text>
+<text x="459" y="589" font-family="'Fira Sans', sans-serif" font-weight="600" font-size="19" fill="#3d5560">3–5 gen · Hotel Barceló</text>
+<text x="459" y="613" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="18" fill="#C2410C">4 gen: prelievo colones</text>
+<rect x="1212" y="191.0" width="330" height="104" rx="22" fill="#24343c" opacity="0.9"/>
+<rect x="1205" y="183.0" width="330" height="104" rx="22" fill="#FFFDF5" stroke="#24343c" stroke-width="4"/>
+<circle cx="1205" cy="235" r="52" fill="#C9F2D0" stroke="#24343c" stroke-width="4"/>
+<g transform="translate(1167.0,197.0) rotate(0 38.0 38.0) scale(0.760)">
+  <g stroke="#24343c" stroke-width="4" stroke-linejoin="round">
+  <ellipse cx="24" cy="30" rx="16" ry="8" transform="rotate(-35 24 30)" fill="#7BC67E"/>
+  <ellipse cx="76" cy="30" rx="16" ry="8" transform="rotate(35 76 30)" fill="#7BC67E"/>
+  <ellipse cx="30" cy="76" rx="11" ry="6" transform="rotate(35 30 76)" fill="#7BC67E"/>
+  <ellipse cx="70" cy="76" rx="11" ry="6" transform="rotate(-35 70 76)" fill="#7BC67E"/>
+  <circle cx="50" cy="17" r="10" fill="#7BC67E"/>
+  <ellipse cx="50" cy="52" rx="25" ry="29" fill="#B5835A"/>
+  <path d="M50 32 L62 42 L58 58 L42 58 L38 42 Z" fill="#D9A774" stroke-width="3"/></g>
+  <circle cx="46" cy="15" r="2.2" fill="#24343c"/><circle cx="54" cy="15" r="2.2" fill="#24343c"/></g>
+<circle cx="1167" cy="197" r="19" fill="#E63946" stroke="#24343c" stroke-width="4"/>
+<text x="1167" y="204" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="20" fill="#fff" text-anchor="middle">2</text>
+<text x="1269" y="221" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="27" fill="#24343c">Tortuguero</text>
+<text x="1269" y="249" font-family="'Fira Sans', sans-serif" font-weight="600" font-size="19" fill="#3d5560">5–7 gen · Casa Marbella</text>
+<text x="1269" y="273" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="18" fill="#C2410C">6 gen: tour del parco</text>
+<rect x="1097" y="554.0" width="360" height="104" rx="22" fill="#24343c" opacity="0.9"/>
+<rect x="1090" y="546.0" width="360" height="104" rx="22" fill="#FFFDF5" stroke="#24343c" stroke-width="4"/>
+<circle cx="1090" cy="598" r="52" fill="#D7F0FA" stroke="#24343c" stroke-width="4"/>
+<g transform="translate(1052.0,560.0) rotate(0 38.0 38.0) scale(0.760)">
+  <g fill="none" stroke="#9AA9B0" stroke-width="5" stroke-linecap="round">
+  <path d="M34 46 C26 38 42 32 34 22 C30 17 34 12 34 12"/>
+  <path d="M52 44 C44 36 60 30 52 20 C48 15 52 8 52 8"/>
+  <path d="M70 46 C62 38 78 32 70 22 C66 17 70 12 70 12"/></g>
+  <ellipse cx="52" cy="68" rx="40" ry="18" fill="#B8A089" stroke="#24343c" stroke-width="4"/>
+  <ellipse cx="52" cy="65" rx="31" ry="11" fill="#6FD0E8" stroke="#24343c" stroke-width="3"/>
+  <path d="M34 64 q6 -4 12 0 M56 66 q6 -4 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+<circle cx="1052" cy="560" r="19" fill="#E63946" stroke="#24343c" stroke-width="4"/>
+<text x="1052" y="567" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="20" fill="#fff" text-anchor="middle">3</text>
+<text x="1154" y="584" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="27" fill="#24343c">Orosi</text>
+<text x="1154" y="612" font-family="'Fira Sans', sans-serif" font-weight="600" font-size="19" fill="#3d5560">7–9 gen · Orosi Lodge</text>
+<text x="1154" y="636" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="18" fill="#C2410C">8 gen: terme Hacienda Orosi</text>
+<rect x="1122" y="674.0" width="360" height="104" rx="22" fill="#24343c" opacity="0.9"/>
+<rect x="1115" y="666.0" width="360" height="104" rx="22" fill="#FFFDF5" stroke="#24343c" stroke-width="4"/>
+<circle cx="1115" cy="718" r="52" fill="#E3F7C8" stroke="#24343c" stroke-width="4"/>
+<g transform="translate(1077.0,680.0) rotate(0 38.0 38.0) scale(0.760)">
+  <path d="M8 74 L92 74" stroke="#8B5E3C" stroke-width="7" stroke-linecap="round"/>
+  <g stroke="#24343c" stroke-width="4" stroke-linejoin="round">
+  <path d="M44 62 C40 76 30 88 14 96 C30 92 42 84 50 70 Z" fill="#2E9E5B"/>
+  <path d="M50 64 C50 80 44 92 32 99 C46 94 56 84 58 68 Z" fill="#3DBE6E"/>
+  <ellipse cx="56" cy="48" rx="18" ry="22" fill="#3DBE6E"/>
+  <path d="M48 52 C48 64 56 72 66 66 C70 58 68 50 66 48 Z" fill="#E63946"/>
+  <circle cx="62" cy="24" r="14" fill="#3DBE6E"/>
+  <path d="M52 14 C54 4 66 2 72 10 C66 10 60 12 56 16 Z" fill="#2E9E5B"/>
+  <path d="M74 24 L86 28 L74 31 Z" fill="#FFD166"/></g>
+  <circle cx="66" cy="22" r="3" fill="#24343c"/></g>
+<circle cx="1077" cy="680" r="19" fill="#E63946" stroke="#24343c" stroke-width="4"/>
+<text x="1077" y="687" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="20" fill="#fff" text-anchor="middle">4</text>
+<text x="1179" y="704" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="27" fill="#24343c">San Gerardo de Dota</text>
+<text x="1179" y="732" font-family="'Fira Sans', sans-serif" font-weight="600" font-size="19" fill="#3d5560">9–11 gen · Trogon Lodge</text>
+<text x="1179" y="756" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="18" fill="#C2410C">Parque Los Quetzales</text>
+<rect x="1137" y="904.0" width="345" height="104" rx="22" fill="#24343c" opacity="0.9"/>
+<rect x="1130" y="896.0" width="345" height="104" rx="22" fill="#FFFDF5" stroke="#24343c" stroke-width="4"/>
+<circle cx="1130" cy="948" r="52" fill="#CDE7FB" stroke="#24343c" stroke-width="4"/>
+<g transform="translate(1092.0,910.0) rotate(0 38.0 38.0) scale(0.760)">
+  <g fill="none" stroke="#5EB8E0" stroke-width="4.5" stroke-linecap="round">
+  <path d="M34 26 C30 16 24 14 20 14"/><path d="M34 26 C34 14 36 10 36 6"/><path d="M34 26 C38 16 44 14 48 14"/></g>
+  <path d="M8 56 C8 36 34 28 58 32 C72 34 80 42 84 48 L95 36 C98 46 96 54 90 58 L97 68 C88 68 84 64 82 62 C74 72 50 78 30 74 C16 70 8 64 8 56 Z"
+        fill="#3F7FBF" stroke="#24343c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M12 60 C24 70 48 72 66 64 C58 74 38 76 26 72 C18 70 14 66 12 60 Z" fill="#CFE6F5"/>
+  <circle cx="24" cy="50" r="3.2" fill="#24343c"/>
+  <path d="M40 62 q8 6 16 0" fill="none" stroke="#24343c" stroke-width="3" stroke-linecap="round"/></g>
+<circle cx="1092" cy="910" r="19" fill="#E63946" stroke="#24343c" stroke-width="4"/>
+<text x="1092" y="917" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="20" fill="#fff" text-anchor="middle">5</text>
+<text x="1194" y="934" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="27" fill="#24343c">Uvita</text>
+<text x="1194" y="962" font-family="'Fira Sans', sans-serif" font-weight="600" font-size="19" fill="#3d5560">11–14 gen · Tropical Beach</text>
+<text x="1194" y="986" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="18" fill="#C2410C">Parque Marino Ballena</text>
+<rect x="412" y="786.0" width="330" height="104" rx="22" fill="#24343c" opacity="0.9"/>
+<rect x="405" y="778.0" width="330" height="104" rx="22" fill="#FFFDF5" stroke="#24343c" stroke-width="4"/>
+<circle cx="405" cy="830" r="52" fill="#F9DCC4" stroke="#24343c" stroke-width="4"/>
+<g transform="translate(367.0,792.0) rotate(0 38.0 38.0) scale(0.760)">
+  <path d="M10 18 C30 16 70 16 90 18" stroke="#8B5E3C" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <g stroke="#24343c" stroke-width="4" stroke-linejoin="round">
+  <path d="M26 20 C22 30 22 40 28 46" fill="none" stroke="#A47E5B" stroke-width="9" stroke-linecap="round"/>
+  <path d="M74 20 C78 30 78 40 72 46" fill="none" stroke="#A47E5B" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="50" cy="60" r="30" fill="#A47E5B"/>
+  <ellipse cx="50" cy="64" rx="22" ry="19" fill="#F1DDBF"/>
+  <path d="M30 58 C34 50 44 52 46 60 C42 66 32 66 30 58 Z" fill="#5C4033" stroke-width="2"/>
+  <path d="M70 58 C66 50 56 52 54 60 C58 66 68 66 70 58 Z" fill="#5C4033" stroke-width="2"/></g>
+  <circle cx="39" cy="59" r="3" fill="#fff"/><circle cx="61" cy="59" r="3" fill="#fff"/>
+  <ellipse cx="50" cy="68" rx="5" ry="3.5" fill="#24343c"/>
+  <path d="M42 75 q8 6 16 0" fill="none" stroke="#24343c" stroke-width="3" stroke-linecap="round"/></g>
+<circle cx="367" cy="792" r="19" fill="#E63946" stroke="#24343c" stroke-width="4"/>
+<text x="367" y="799" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="20" fill="#fff" text-anchor="middle">6</text>
+<text x="469" y="816" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="27" fill="#24343c">Manuel Antonio</text>
+<text x="469" y="844" font-family="'Fira Sans', sans-serif" font-weight="600" font-size="19" fill="#3d5560">Gita da Uvita (1h15)</text>
+<text x="469" y="868" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="18" fill="#C2410C">Chiuso il martedì!</text>
+<circle cx="863" cy="572" r="15" fill="#E63946" stroke="#24343c" stroke-width="4"/><circle cx="859" cy="568" r="4" fill="#fff" opacity="0.8"/>
+<circle cx="1123" cy="310" r="15" fill="#E63946" stroke="#24343c" stroke-width="4"/><circle cx="1119" cy="306" r="4" fill="#fff" opacity="0.8"/>
+<circle cx="970" cy="639" r="15" fill="#E63946" stroke="#24343c" stroke-width="4"/><circle cx="966" cy="635" r="4" fill="#fff" opacity="0.8"/>
+<circle cx="995" cy="734" r="15" fill="#E63946" stroke="#24343c" stroke-width="4"/><circle cx="991" cy="730" r="4" fill="#fff" opacity="0.8"/>
+<circle cx="1022" cy="919" r="15" fill="#E63946" stroke="#24343c" stroke-width="4"/><circle cx="1018" cy="915" r="4" fill="#fff" opacity="0.8"/>
+<circle cx="849" cy="815" r="15" fill="#E63946" stroke="#24343c" stroke-width="4"/><circle cx="845" cy="811" r="4" fill="#fff" opacity="0.8"/>
+<g transform="translate(1520,560)">
+ <circle r="46" fill="#FFFDF5" stroke="#24343c" stroke-width="4"/>
+ <path d="M0 -36 L10 0 L0 36 L-10 0 Z" fill="#fff" stroke="#24343c" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M0 -36 L10 0 L-10 0 Z" fill="#E63946" stroke="#24343c" stroke-width="3" stroke-linejoin="round"/>
+ <text y="-54" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="22" fill="#24343c" text-anchor="middle">N</text></g>
+<g>
+ <rect x="47" y="39" width="640" height="150" rx="28" fill="#24343c"/>
+ <rect x="38" y="28" width="640" height="150" rx="28" fill="#FFD166" stroke="#24343c" stroke-width="5"/>
+ <text x="70" y="108" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="66" fill="#24343c">COSTA RICA</text>
+ <text x="72" y="152" font-family="'Comic Relief', 'Fira Sans', sans-serif" font-weight="700" font-size="30" fill="#7A3E12">3 – 14 gennaio 2027 · Pura vida!</text>
+ <g transform="translate(560,40)">
+  <g stroke="#24343c" stroke-width="4" stroke-linejoin="round">
+  <ellipse cx="24" cy="30" rx="16" ry="8" transform="rotate(-35 24 30)" fill="#7BC67E"/>
+  <ellipse cx="76" cy="30" rx="16" ry="8" transform="rotate(35 76 30)" fill="#7BC67E"/>
+  <ellipse cx="30" cy="76" rx="11" ry="6" transform="rotate(35 30 76)" fill="#7BC67E"/>
+  <ellipse cx="70" cy="76" rx="11" ry="6" transform="rotate(-35 70 76)" fill="#7BC67E"/>
+  <circle cx="50" cy="17" r="10" fill="#7BC67E"/>
+  <ellipse cx="50" cy="52" rx="25" ry="29" fill="#B5835A"/>
+  <path d="M50 32 L62 42 L58 58 L42 58 L38 42 Z" fill="#D9A774" stroke-width="3"/></g>
+  <circle cx="46" cy="15" r="2.2" fill="#24343c"/><circle cx="54" cy="15" r="2.2" fill="#24343c"/></g>
+</g>
+<rect x="48" y="970" width="640" height="400" rx="26" fill="#24343c"/>
+<rect x="40" y="960" width="640" height="400" rx="26" fill="#FFFDF5" stroke="#24343c" stroke-width="5"/>
+<text x="70" y="1012" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="30" fill="#24343c">Giorno per giorno</text>
+<circle cx="86" cy="1053" r="17" fill="#E63946" stroke="#24343c" stroke-width="3"/><text x="86" y="1060" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="18" fill="#fff" text-anchor="middle">1</text><text x="118" y="1048" font-family="'Fira Sans', sans-serif" font-weight="700" font-size="16" fill="#C2410C">Dom 3 – Mar 5</text><text x="118" y="1070" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="21" fill="#24343c">San José<tspan font-weight="500" fill="#3d5560" font-size="19">  ·  Hotel Barceló (cena inclusa)</tspan></text>
+<circle cx="86" cy="1105" r="17" fill="#E63946" stroke="#24343c" stroke-width="3"/><text x="86" y="1112" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="18" fill="#fff" text-anchor="middle">2</text><text x="118" y="1100" font-family="'Fira Sans', sans-serif" font-weight="700" font-size="16" fill="#C2410C">Mar 5 – Gio 7</text><text x="118" y="1122" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="21" fill="#24343c">Tortuguero<tspan font-weight="500" fill="#3d5560" font-size="19">  ·  volo · Casa Marbella · tour il 6</tspan></text>
+<circle cx="86" cy="1157" r="17" fill="#E63946" stroke="#24343c" stroke-width="3"/><text x="86" y="1164" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="18" fill="#fff" text-anchor="middle">3</text><text x="118" y="1152" font-family="'Fira Sans', sans-serif" font-weight="700" font-size="16" fill="#C2410C">Gio 7 – Sab 9</text><text x="118" y="1174" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="21" fill="#24343c">Orosi<tspan font-weight="500" fill="#3d5560" font-size="19">  ·  Orosi Lodge · terme l'8</tspan></text>
+<circle cx="86" cy="1209" r="17" fill="#E63946" stroke="#24343c" stroke-width="3"/><text x="86" y="1216" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="18" fill="#fff" text-anchor="middle">4</text><text x="118" y="1204" font-family="'Fira Sans', sans-serif" font-weight="700" font-size="16" fill="#C2410C">Sab 9 – Lun 11</text><text x="118" y="1226" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="21" fill="#24343c">San Gerardo de Dota<tspan font-weight="500" fill="#3d5560" font-size="19">  ·  Trogon Lodge · quetzal</tspan></text>
+<circle cx="86" cy="1261" r="17" fill="#E63946" stroke="#24343c" stroke-width="3"/><text x="86" y="1268" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="18" fill="#fff" text-anchor="middle">5</text><text x="118" y="1256" font-family="'Fira Sans', sans-serif" font-weight="700" font-size="16" fill="#C2410C">Lun 11 – Gio 14</text><text x="118" y="1278" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="21" fill="#24343c">Uvita<tspan font-weight="500" fill="#3d5560" font-size="19">  ·  Tropical Beach · balene</tspan></text>
+<circle cx="86" cy="1313" r="17" fill="#E63946" stroke="#24343c" stroke-width="3"/><text x="86" y="1320" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="18" fill="#fff" text-anchor="middle">6</text><text x="118" y="1308" font-family="'Fira Sans', sans-serif" font-weight="700" font-size="16" fill="#C2410C">Mer 13 (proposta)</text><text x="118" y="1330" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="21" fill="#24343c">Manuel Antonio<tspan font-weight="500" fill="#3d5560" font-size="19">  ·  gita in giornata, no martedì</tspan></text>
+</svg></div>
+  <button class="zbtn" id="zbtn" type="button" aria-controls="map" aria-expanded="false">Ingrandisci la mappa</button>
+ </div>
+</header>
+
+<nav aria-label="Sezioni"><div class="scroll">
+ <a href="#giorni">Giorno per giorno</a><a href="#valigia">Valigia</a><a href="#dafare">Da fare</a><a href="#info">Hotel e info</a>
+</div></nav>
+
+<main>
+<section class="band" id="giorni"><div class="wrap">
+ <div class="h2row"><h2>Giorno per giorno</h2><span class="note">Tocca un posto per aprirlo in Google Maps</span></div>
+ <div class="days" id="days"></div>
+</div></section>
+
+<section class="band" id="valigia" style="background:var(--soft)"><div class="wrap">
+ <div class="h2row"><h2>Cosa portare</h2><span class="note" id="packcount"></span></div>
+ <div class="sync"><span class="dot" id="dot1"></span><span id="sync1">Le spunte si salvano su questo dispositivo</span></div>
+ <div class="bar" aria-hidden="true"><i id="packbar"></i></div>
+ <div class="cols" id="packing"></div>
+</div></section>
+
+<section class="band todo" id="dafare"><div class="wrap">
+ <div class="h2row"><h2>Da fare prima di partire</h2><span class="note" id="todocount"></span></div>
+ <div class="box"><h3>Preparativi</h3><ul class="check" id="todo"></ul></div>
+</div></section>
+
+<section class="band" id="info" style="background:var(--soft)"><div class="wrap">
+ <h2 style="margin-bottom:18px">Hotel e info utili</h2>
+ <div class="card" style="margin-bottom:16px">
+  <h3>Hotel</h3>
+  <table class="stack"><thead><tr><th>Date</th><th>Hotel</th><th>Telefono</th></tr></thead><tbody id="hotels"></tbody></table>
+ </div>
+ <div class="info">
+  <div class="card"><h3>Contanti</h3><ul>
+   <li>Prelevare a San José lunedì 4, ai bancomat di Banco Nacional o BCR.</li>
+   <li>Scegliere sempre l'addebito <b>in colones</b>, mai la conversione proposta.</li>
+   <li>Evitare il cambio in aeroporto. BAC fa pagare circa 7,80 $ a prelievo.</li>
+   <li>A Tortuguero c'è al massimo un bancomat, spesso guasto: portare 50.000–100.000 colones in tagli piccoli.</li></ul></div>
+  <div class="card"><h3>Volo per Tortuguero</h3><ul>
+   <li>Aereo piccolo: al check-in pesano bagagli e passeggeri per bilanciare l'aereo.</li>
+   <li>Si paga solo il bagaglio oltre la franchigia.</li>
+   <li>La pista è a nord del villaggio: chiedete a Casa Marbella il trasferimento in barca.</li></ul></div>
+  <div class="card"><h3>Manuel Antonio</h3><ul>
+   <li>Chiuso il martedì. Biglietti solo online, con passaporto.</li>
+   <li>Vietati cibo da fuori, plastica monouso e spray: portare borraccia e creme.</li>
+   <li>Le scimmie rubano le borse lasciate in spiaggia.</li></ul></div>
+  <div class="card"><h3>Prese e telefono</h3><ul>
+   <li>Prese americane tipo A/B, 120 V: serve l'adattatore.</li>
+   <li>Caricatori di telefono e PC funzionano a 120 V (controllare l'etichetta).</li>
+   <li>La mappa delle tappe è anche in Google Maps, in Salvati → Mappe.</li></ul></div>
+ </div>
+</div></section>
+</main>
+<footer>Buon viaggio! · Mappa illustrativa, non per la navigazione</footer>
+
+<script type="application/json" id="data">{"days":[{"d":"2027-01-03","w":"Dom","n":"3","t":"Arrivo a San José","p":"Hotel Barceló San José","txt":"Arrivo la sera. Cena inclusa in hotel.","links":[["Hotel Barceló","https://maps.google.com/?cid=1770626774064821954"]],"tag":"notte 1"},{"d":"2027-01-04","w":"Lun","n":"4","t":"Giornata a San José","p":"Hotel Barceló San José","txt":"Prelievo dei colones (le banche sono aperte): 50.000–100.000 in banconote piccole per Tortuguero. Scegliere sempre l'addebito in colones.","links":[["Banco Nacional La Uruca","https://maps.google.com/?cid=623492276244778955"]],"tag":"contanti"},{"d":"2027-01-05","w":"Mar","n":"5","t":"Volo per Tortuguero","p":"Casa Marbella","txt":"Volo la mattina da SJO su un aereo piccolo: al check-in pesano bagagli e passeggeri. Hotel nel villaggio, davanti alla chiesa.","links":[["Casa Marbella","https://maps.google.com/?cid=18089958473496189929"]],"tag":"volo"},{"d":"2027-01-06","w":"Mer","n":"6","t":"Tour del Parque Tortuguero","p":"Casa Marbella","txt":"Tour la mattina presto. Nel villaggio molti locali accettano solo contanti.","links":[["Parque Nacional Tortuguero","https://maps.google.com/?cid=7743496548239477356"]],"tag":"prenotato"},{"d":"2027-01-07","w":"Gio","n":"7","t":"Verso Orosi","p":"Orosi Lodge","txt":"Trasferimento nella valle di Orosi, tra piantagioni di caffè e vulcani.","links":[["Orosi Lodge","https://maps.google.com/?cid=10864878592233111641"]],"tag":""},{"d":"2027-01-08","w":"Ven","n":"8","t":"Terme Hacienda Orosi","p":"Orosi Lodge","txt":"Giornata al parco termale (aperto 8–21). Portare il costume.","links":[["Termales Hacienda Orosi","https://maps.google.com/?cid=3820365871551901751"]],"tag":"prenotato"},{"d":"2027-01-09","w":"Sab","n":"9","t":"Verso San Gerardo de Dota","p":"Trogon Lodge","txt":"Si sale oltre i 2.000 m: la sera fa freddo, tenere a portata il pile.","links":[["Trogon Lodge","https://maps.google.com/?cid=14988059017342762294"]],"tag":""},{"d":"2027-01-10","w":"Dom","n":"10","t":"Alla ricerca del quetzal","p":"Trogon Lodge","txt":"I quetzal si vedono meglio all'alba, con una guida. Binocolo!","links":[["Parque Nacional Los Quetzales","https://maps.google.com/?cid=12000230395234132295"]],"tag":""},{"d":"2027-01-11","w":"Lun","n":"11","t":"Verso Uvita","p":"Tropical Beach Hotel","txt":"Discesa verso la costa del Pacifico. Hotel a pochi passi dalla spiaggia.","links":[["Tropical Beach Hotel","https://maps.google.com/?cid=2062127835206296395"]],"tag":""},{"d":"2027-01-12","w":"Mar","n":"12","t":"Balene a Marino Ballena","p":"Tropical Beach Hotel","txt":"Tour delle balene in barca (da prenotare). Oggi Manuel Antonio è chiuso.","links":[["Parque Nacional Marino Ballena","https://maps.google.com/?cid=17744849883982633721"]],"tag":"proposta"},{"d":"2027-01-13","w":"Mer","n":"13","t":"Gita a Manuel Antonio","p":"Tropical Beach Hotel","txt":"Circa 1h15 da Uvita. Biglietti solo online, con passaporto. Niente cibo da fuori, niente spray, solo borraccia.","links":[["Parque Nacional Manuel Antonio","https://maps.google.com/?cid=10801427657197898374"]],"tag":"proposta"},{"d":"2027-01-14","w":"Gio","n":"14","t":"Check-out da Uvita","p":"","txt":"Ultimo giorno a Uvita.","links":[["Tropical Beach Hotel","https://maps.google.com/?cid=2062127835206296395"]],"tag":""}],"todo":[["mant","Biglietti online di Manuel Antonio","con passaporto, il parco è chiuso il martedì",false],["balene","Prenotare il tour delle balene a Uvita","",false],["bag","Controllare la franchigia bagaglio del volo","",true],["kml","Importare il KML in Google My Maps","",true],["volo","Volo San José → Tortuguero","",true],["hotel","Tutti gli hotel prenotati","",true],["tourt","Tour del Parque Tortuguero (6 gennaio)","",true],["terme","Ingresso alle Termales Hacienda Orosi","",true],["trogon","Conferma del Trogon Lodge per due","",true],["canc","Deciso sulle prenotazioni cancellabili","",true]],"packing":[["Documenti e soldi",[["pass","Passaporto","serve anche per i biglietti dei parchi",false],["bigl","Biglietti aerei e volo per Tortuguero","anche offline sul telefono",false],["pren","Prenotazioni degli hotel","codici nelle email di conferma",false],["ass","Assicurazione di viaggio","polizza e numero di emergenza",true],["pat","Patente","se noleggiate un'auto",false],["carta","Carta senza commissioni sull'estero","più una carta di riserva",false],["usd","Qualche dollaro in tagli piccoli","colones da prelevare il 4",false],["fotop","Foto del passaporto sul telefono","",false]]],["Bagaglio",[["borsa","Borsa morbida, non troppo pesante","volo Sansa: di solito 14 kg in stiva + 4,5 kg a mano",false],["zaino","Zainetto da giorno","",false],["dry","Sacca impermeabile (dry bag)","per barche e pioggia",false],["zip","Sacchetti zip","per documenti ed elettronica",false]]],["Caldo e umido",[["mag","Magliette e pantaloni leggeri","meglio ad asciugatura rapida",false],["manl","Maniche lunghe leggere","contro le zanzare, la sera",false],["cost","2 costumi da bagno","terme di Orosi e mare a Uvita",false],["sand","Sandali o ciabatte","",false],["capp","Cappello e occhiali da sole","",false],["pioggia","Giacca antipioggia o poncho","a Tortuguero piove anche a gennaio",false]]],["Fresco in montagna",[["pile","Pile o piumino leggero","San Gerardo de Dota è oltre 2.000 m",false],["pantl","Pantaloni lunghi","",false],["berr","Berretto e calze calde","di notte può fare freddo",false]]],["Scarpe",[["trek","Scarpe da trekking o da ginnastica","con suola che tiene sul fango",false],["sacq","Sandali da acqua","comodi in barca e in spiaggia",false]]],["Salute",[["rep","Repellente in crema o lozione","a Manuel Antonio gli spray sono vietati",false],["sole","Crema solare alta protezione, non spray","",false],["farm","Farmaci personali","",false],["kit","Kit base","antidiarroico, antistaminico, cerotti, disinfettante",false],["mare","Pastiglie per il mal di mare","per il tour delle balene",false],["dopo","Doposole","",false]]],["Elettronica",[["adatt","Adattatore prese tipo A/B","in Costa Rica 120 V, prese americane",false],["pb","Power bank","",false],["torcia","Torcia frontale","",false],["bino","Binocolo","per quetzal e animali nel parco",false],["cust","Custodia impermeabile per il telefono","",false],["esim","Mappe offline o eSIM","",true]]],["Varie",[["borr","Borraccia riutilizzabile","nei parchi la plastica monouso è vietata",false],["asc","Asciugamano in microfibra","",false]]]],"hotels":[["3–5 gen","Hotel Barceló San José","","+506 2220 2034","https://maps.google.com/?cid=1770626774064821954"],["5–7 gen","Casa Marbella, Tortuguero","","+506 2709 8011","https://maps.google.com/?cid=18089958473496189929"],["7–9 gen","Orosi Lodge","","+506 2533 3578","https://maps.google.com/?cid=10864878592233111641"],["9–11 gen","Trogon Lodge","","+506 2293 8181","https://maps.google.com/?cid=14988059017342762294"],["11–14 gen","Tropical Beach Hotel, Uvita","","+506 8701 6446","https://maps.google.com/?cid=2062127835206296395"]]}</script>
+<script>
+{
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const now = new Date();
+const todayStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+
+// countdown
+const start = new Date(2027,0,3), end = new Date(2027,0,14), today0 = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const diff = Math.round((start - today0)/86400000);
+const cnum = document.getElementById('cnum'), clabel = document.getElementById('clabel');
+if (diff > 1) { cnum.textContent = diff; clabel.textContent = 'giorni alla partenza'; }
+else if (diff === 1) { cnum.textContent = '1'; clabel.textContent = 'giorno: si parte domani!'; }
+else if (today0 <= end) { cnum.textContent = Math.round((today0-start)/86400000)+1; clabel.textContent = 'giorno di viaggio su 12'; }
+else { cnum.textContent = ''; clabel.textContent = 'Viaggio concluso · Pura vida!'; }
+
+// map zoom
+const mapEl = document.getElementById('map'), zbtn = document.getElementById('zbtn');
+zbtn.addEventListener('click', () => {
+  const on = mapEl.classList.toggle('zoom');
+  zbtn.textContent = on ? 'Riduci la mappa' : 'Ingrandisci la mappa';
+  zbtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) { mapEl.scrollLeft = (mapEl.scrollWidth - mapEl.clientWidth) / 2; }
+});
+
+// days
+document.getElementById('days').innerHTML = DATA.days.map(d => {
+  const isToday = d.d === todayStr;
+  const tag = isToday ? '<span class="tag oggi">oggi</span>' : (d.tag && d.tag.indexOf('notte') !== 0 ? `<span class="tag">${esc(d.tag)}</span>` : '');
+  return `<article class="day${isToday?' today':''}" id="g${esc(d.n)}">
+    <div class="date"><b>${esc(d.n)}</b><span>${esc(d.w)}</span></div>
+    <div><h3>${esc(d.t)}${tag}</h3>
+    ${d.p ? `<div class="stay">Notte: ${esc(d.p)}</div>` : ''}
+    <p>${esc(d.txt)}</p>
+    <div class="links">${d.links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div></div>
+  </article>`;
+}).join('');
+if (!location.hash && todayStr >= '2027-01-03' && todayStr <= '2027-01-14') {
+  const t = document.querySelector('.day.today'); if (t) setTimeout(() => t.scrollIntoView({block:'center'}), 300);
+}
+
+// hotels
+document.getElementById('hotels').innerHTML = DATA.hotels.map(h =>
+  `<tr><td class="d">${esc(h[0])}</td><td><a href="${esc(h[4])}" target="_blank" rel="noopener">${esc(h[1])}</a></td><td class="nowrap">${esc(h[3])}</td></tr>`).join('');
+
+// checklist state: defaults + overrides (shared via db when available, else this device)
+const defaults = {};
+DATA.todo.forEach(t => defaults['t_'+t[0]] = t[3]);
+DATA.packing.forEach(g => g[1].forEach(i => defaults['p_'+i[0]] = i[3]));
+let over = {};
+try { over = JSON.parse(localStorage.getItem('cr27-check') || '{}') || {}; } catch (e) { over = {}; }
+const isOn = k => (k in over) ? !!over[k] : !!defaults[k];
+
+const item = (k, title, note) => `<li><label><input type="checkbox" data-k="${esc(k)}" ${isOn(k)?'checked':''}><span><b>${esc(title)}</b>${note?`<small>${esc(note)}</small>`:''}</span></label></li>`;
+function render() {
+  document.getElementById('todo').innerHTML = DATA.todo.map(t => item('t_'+t[0], t[1], t[2])).join('');
+  document.getElementById('packing').innerHTML = DATA.packing.map(g => {
+    const done = g[1].filter(i => isOn('p_'+i[0])).length;
+    return `<div class="box"><h3>${esc(g[0])}<small>${done}/${g[1].length}</small></h3><ul class="check">${g[1].map(i => item('p_'+i[0], i[1], i[2])).join('')}</ul></div>`;
+  }).join('');
+  const all = DATA.packing.flatMap(g => g[1]); const pd = all.filter(i => isOn('p_'+i[0])).length;
+  document.getElementById('packcount').textContent = `${pd} su ${all.length} in valigia`;
+  document.getElementById('packbar').style.width = (100*pd/all.length) + '%';
+  const td = DATA.todo.filter(t => isOn('t_'+t[0])).length;
+  document.getElementById('todocount').textContent = `${td} su ${DATA.todo.length} fatte`;
+}
+render();
+
+let docRef = null, saving = false, pending = false, timer = null;
+function setSync(on, text) { document.getElementById('dot1').classList.toggle('on', on); document.getElementById('sync1').textContent = text; }
+async function flush() {
+  if (!docRef) return;
+  if (saving) { pending = true; return; }
+  saving = true;
+  try { await docRef.set({ state: over }); setSync(true, 'Spunte condivise: chi apre la pagina vede le stesse'); }
+  catch (e) { setSync(false, 'Non riesco a salvare online: le spunte restano su questo dispositivo'); }
+  saving = false;
+  if (pending) { pending = false; flush(); }
+}
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  over[k] = e.target.checked;
+  try { localStorage.setItem('cr27-check', JSON.stringify(over)); } catch (err) {}
+  render();
+  const el = document.querySelector(`input[data-k="${CSS.escape(k)}"]`); if (el) el.focus();
+  clearTimeout(timer); timer = setTimeout(flush, 400);
+});
+
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const db = await window.claude.use('db');
+    if (!db) return;
+    docRef = db.doc('liste/condivisa');
+    let first = true;
+    const guard = setTimeout(() => setSync(false, 'Le spunte si salvano su questo dispositivo'), 10000);
+    docRef.onSnapshot(snap => {
+      clearTimeout(guard);
+      const v = snap && (typeof snap.data === 'function' ? snap.data() : snap);
+      if (v && v.state && typeof v.state === 'object') {
+        const clean = {};
+        for (const k of Object.keys(v.state)) if (k in defaults) clean[k] = !!v.state[k];
+        over = clean;
+        try { localStorage.setItem('cr27-check', JSON.stringify(over)); } catch (err) {}
+        render();
+      } else if (first && Object.keys(over).length) { flush(); }
+      first = false;
+      setSync(true, 'Spunte condivise: chi apre la pagina vede le stesse');
+    }, () => { clearTimeout(guard); setSync(false, 'Le spunte si salvano su questo dispositivo'); });
+  } catch (e) { setSync(false, 'Le spunte si salvano su questo dispositivo'); }
+})();
+}
+</script>
+</body>
+</html>
