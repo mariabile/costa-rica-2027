@@ -25,7 +25,13 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 a{color:inherit}
-.wrap{max-width:860px;margin:0 auto}
+.wrap{max-width:1200px;margin:0 auto}
+.hgrid{display:grid;grid-template-areas:"t" "c" "z" "m"}
+.hgrid .top{grid-area:t}.hgrid .count{grid-area:c}.hgrid .mapbox{grid-area:m}.hgrid .zbtn{grid-area:z;justify-self:start}
+.mapbox{position:relative}
+.zclose{display:none;position:absolute;top:12px;right:12px;z-index:2;font:800 16px Nunito,sans-serif;color:#fff;background:#E63946;border:3px solid #24343C;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;box-shadow:3px 4px 0 #24343C}
+.mapbox.zoomed .zclose{display:block}
+.map svg{shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 
 .hero{background:linear-gradient(160deg,var(--sea2),var(--sea));padding-bottom:clamp(20px,3vw,36px)}
@@ -43,10 +49,10 @@ a{color:inherit}
 .map{border:3px solid #24343C;border-radius:22px;overflow:hidden;box-shadow:6px 8px 0 #24343C;background:#5BBFE6}
 .map svg{display:block;width:100%;height:auto}
 .map.zoom{overflow:auto;max-height:80vh}.map.zoom svg{width:1150px;max-width:none}
-.zbtn{margin-top:14px;font:800 16px Nunito,sans-serif;color:#24343C;background:#fff;border:3px solid #24343C;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer;box-shadow:3px 4px 0 #24343C}
+.zbtn{margin:0 0 14px;font:800 16px Nunito,sans-serif;color:#24343C;background:#fff;border:3px solid #24343C;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer;box-shadow:3px 4px 0 #24343C}
 
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--line)}
-nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:900px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:calc(1200px + 2 * max(5vw,16px));margin:0 auto;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper);min-height:40px;display:inline-flex;align-items:center}
 nav a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--pin);outline-offset:2px}
 
@@ -98,6 +104,18 @@ th{font-size:14px;color:var(--muted)}
 td.d{font-weight:800;color:var(--rust);white-space:nowrap}
 td a{font-weight:800}
 .nowrap{white-space:nowrap}
+@media(min-width:1000px){
+ .hgrid{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t c" "m m";column-gap:40px;align-items:center}
+ .hgrid .zbtn{display:none}
+ .hero h1{font-size:64px}
+ .count{margin-bottom:22px}
+ .count b{font-size:96px}
+ .days{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .cols{columns:3 300px}
+ .todo .box{max-width:none}
+ .todo ul.check{columns:2;column-gap:24px}
+ .todo ul.check li{break-inside:avoid}
+}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:24px 16px 40px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid var(--soft)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--muted);font-weight:700;font-size:13px}.stack td:empty{display:none}
  .day{grid-template-columns:60px minmax(0,1fr);gap:12px;padding:12px}.date b{font-size:28px}}
@@ -106,10 +124,11 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:24px 16px 40p
 </head>
 <body>
 <header class="band hero" id="mappa">
- <div class="wrap">
+ <div class="wrap hgrid">
   <div class="top"><h1>Costa Rica</h1><div class="sub">3 – 14 gennaio 2027 · Pura vida!</div></div>
   <div class="count" aria-live="polite"><b id="cnum"></b><span id="clabel">12 giorni di viaggio</span></div>
-  <div class="map" id="map"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mappa illustrata del viaggio in Costa Rica" viewBox="0 0 1600 1425">
+  <div class="mapbox">
+   <div class="map" id="map"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mappa illustrata del viaggio in Costa Rica" viewBox="0 0 1600 1425">
 <defs>
   <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#9BE1F5"/><stop offset="1" stop-color="#5BBFE6"/></linearGradient>
@@ -315,6 +334,8 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:24px 16px 40p
 <circle cx="86" cy="1261" r="17" fill="#E63946" stroke="#24343c" stroke-width="3"/><text x="86" y="1268" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="18" fill="#fff" text-anchor="middle">5</text><text x="118" y="1256" font-family="'Fira Sans', sans-serif" font-weight="700" font-size="16" fill="#C2410C">Lun 11 – Gio 14</text><text x="118" y="1278" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="21" fill="#24343c">Uvita<tspan font-weight="500" fill="#3d5560" font-size="19">  ·  Tropical Beach · balene</tspan></text>
 <circle cx="86" cy="1313" r="17" fill="#E63946" stroke="#24343c" stroke-width="3"/><text x="86" y="1320" font-family="'Archivo Black', 'Fira Sans', sans-serif" font-size="18" fill="#fff" text-anchor="middle">6</text><text x="118" y="1308" font-family="'Fira Sans', sans-serif" font-weight="700" font-size="16" fill="#C2410C">Mer 13 (proposta)</text><text x="118" y="1330" font-family="'Fira Sans', sans-serif" font-weight="800" font-size="21" fill="#24343c">Manuel Antonio<tspan font-weight="500" fill="#3d5560" font-size="19">  ·  gita in giornata, no martedì</tspan></text>
 </svg></div>
+   <button class="zclose" id="zclose" type="button" aria-controls="map">Riduci la mappa</button>
+  </div>
   <button class="zbtn" id="zbtn" type="button" aria-controls="map" aria-expanded="false">Ingrandisci la mappa</button>
  </div>
 </header>
@@ -390,12 +411,17 @@ else { cnum.textContent = ''; clabel.textContent = 'Viaggio concluso · Pura vid
 
 // map zoom
 const mapEl = document.getElementById('map'), zbtn = document.getElementById('zbtn');
-zbtn.addEventListener('click', () => {
-  const on = mapEl.classList.toggle('zoom');
+const zclose = document.getElementById('zclose'), mapbox = mapEl.parentElement;
+function setZoom(on) {
+  mapEl.classList.toggle('zoom', on); mapbox.classList.toggle('zoomed', on);
   zbtn.textContent = on ? 'Riduci la mappa' : 'Ingrandisci la mappa';
   zbtn.setAttribute('aria-expanded', on ? 'true' : 'false');
-  if (on) { mapEl.scrollLeft = (mapEl.scrollWidth - mapEl.clientWidth) / 2; }
-});
+  if (on) { mapEl.scrollLeft = (mapEl.scrollWidth - mapEl.clientWidth) / 2; mapEl.scrollTop = 0; }
+  else { mapEl.scrollLeft = 0; mapEl.scrollTop = 0; }
+}
+zbtn.addEventListener('click', () => setZoom(!mapEl.classList.contains('zoom')));
+zclose.addEventListener('click', () => setZoom(false));
+addEventListener('resize', () => { if (innerWidth >= 1000) setZoom(false); });
 
 // days
 document.getElementById('days').innerHTML = DATA.days.map(d => {
