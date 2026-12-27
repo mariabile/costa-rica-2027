@@ -148,6 +148,10 @@ table{font-size:16px}th{font-size:15px}
  .mleg b{display:block;font-size:18px}
 }
 @media(max-width:600px){table{font-size:16px}.stack td::before{font-size:15px}}
+.wx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--soft);border-radius:12px;padding:8px 12px;margin:0 0 10px;font-weight:700}
+.wx svg{width:30px;height:30px;flex:none}.wx b{font-family:Fredoka,Nunito,sans-serif;font-size:19px;font-weight:600}
+.wx span{flex:1 1 150px}.wx.none{color:var(--muted);font-weight:600}
+.wxnote{color:var(--muted);font-weight:600;margin:16px 0 0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -371,13 +375,14 @@ table{font-size:16px}th{font-size:15px}
 </header>
 
 <nav aria-label="Sezioni"><div class="scroll">
- <a href="#giorni">Giorno per giorno</a><a href="#comprare">Da comprare</a><a href="#valigia">Valigia</a><a href="#dafare">Da fare</a><a href="#info">Hotel e info</a>
+ <a href="#giorni">Giorno per giorno</a><a href="#comprare">Da comprare</a><a href="#valigia">Valigia</a><a href="#dafare">Da fare</a><a href="#costi">Costi</a><a href="#info">Hotel e info</a>
 </div></nav>
 
 <main>
 <section class="band" id="giorni"><div class="wrap">
  <div class="h2row"><h2>Giorno per giorno</h2><span class="note">Tocca un posto per aprirlo in Google Maps</span></div>
  <div class="days" id="days"></div>
+ <p class="wxnote"><span id="wxat"></span>Previsioni di <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>: oltre i 7 giorni sono solo indicative.</p>
 </div></section>
 
 <section class="band todo" id="comprare" style="background:var(--soft)"><div class="wrap">
@@ -397,7 +402,23 @@ table{font-size:16px}th{font-size:15px}
  <div class="box"><h3>Preparativi</h3><ul class="check" id="todo"></ul></div>
 </div></section>
 
-<section class="band" id="info"><div class="wrap">
+<section class="band" id="costi"><div class="wrap">
+ <div class="h2row"><h2>Costi</h2><span class="note">La quota di Marianna</span></div>
+ <div class="card">
+  <h3>Spese finora</h3>
+  <div id="saldo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:4px 0 16px"></div>
+  <table class="stack"><thead><tr><th>Voce</th><th>Prezzo intero</th><th>Quota</th><th>Stato</th></tr></thead><tbody id="costs"></tbody></table>
+  <p class="wxnote">Il segno ~ indica un importo convertito: 1 $ = 0,935 € (cambio del 24 dicembre) e 448 colones per dollaro; voli interni a 0,892 € (cambio del 9 ottobre, comprati l'11). Da confermare se Casa Marbella è già stata pagata.</p>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Spese previste</h3>
+  <table class="stack"><thead><tr><th>Voce</th><th>A testa</th><th>Euro</th><th>Stato</th></tr></thead><tbody id="prev"></tbody></table>
+  <p id="stima" style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:16px 0 0"></p>
+  <p class="wxnote">Prezzi trovati online, da confermare: quello dei quetzal viene da un'agenzia, non dal Trogon Lodge. Pasti esclusi.</p>
+ </div>
+</div></section>
+
+<section class="band" id="info" style="background:var(--soft)"><div class="wrap">
  <h2 style="margin-bottom:18px">Hotel e info utili</h2>
  <div class="card" style="margin-bottom:16px">
   <h3>Hotel e prenotazioni</h3>
@@ -426,7 +447,7 @@ table{font-size:16px}th{font-size:15px}
 </main>
 <footer>Buon viaggio! · Mappa illustrativa, non per la navigazione</footer>
 
-<script type="application/json" id="data">{"shop": [["pile", "Pile di peso medio", "zip intera, da provare sotto la giacca", false], ["calze", "2-3 paia di calze da trekking leggere", "sintetiche o di merino, non di cotone", false], ["bino", "Binocolo", "8x32 o 8x42, per quetzal e animali nei parchi", false], ["mutande", "Mutande", "meglio traspiranti e ad asciugatura rapida", false], ["nortiv", "Scarpe NORTIV 8, 40 Larga", "ordinate il 27 dicembre: spuntare quando arrivano e vanno bene", false]], "days": [{"d": "2027-01-03", "w": "Dom", "n": "3", "t": "Arrivo a San José", "p": "Hotel Barceló San José", "txt": "Arrivo la sera. Cena inclusa in hotel.", "links": [["Hotel Barceló", "https://maps.google.com/?cid=1770626774064821954"]], "tag": "notte 1"}, {"d": "2027-01-04", "w": "Lun", "n": "4", "t": "Giornata a San José", "p": "Hotel Barceló San José", "txt": "Prelievo dei colones (le banche sono aperte): 50.000–100.000 in banconote piccole per Tortuguero. Scegliere sempre l'addebito in colones.", "links": [["Banco Nacional La Uruca", "https://maps.google.com/?cid=623492276244778955"]], "tag": "contanti"}, {"d": "2027-01-05", "w": "Mar", "n": "5", "t": "Volo per Tortuguero", "p": "Casa Marbella", "txt": "Volo la mattina da SJO su un aereo piccolo: al check-in pesano bagagli e passeggeri. Hotel nel villaggio, davanti alla chiesa.", "links": [["Casa Marbella", "https://maps.google.com/?cid=18089958473496189929"]], "tag": "volo"}, {"d": "2027-01-06", "w": "Mer", "n": "6", "t": "Tour del Parque Tortuguero", "p": "Casa Marbella", "txt": "Tour la mattina presto. Nel villaggio molti locali accettano solo contanti.", "links": [["Parque Nacional Tortuguero", "https://maps.google.com/?cid=7743496548239477356"]], "tag": "prenotato"}, {"d": "2027-01-07", "w": "Gio", "n": "7", "t": "Verso Orosi", "p": "Orosi Lodge", "txt": "Trasferimento nella valle di Orosi, tra piantagioni di caffè e vulcani.", "links": [["Orosi Lodge", "https://maps.google.com/?cid=10864878592233111641"]], "tag": ""}, {"d": "2027-01-08", "w": "Ven", "n": "8", "t": "Terme Hacienda Orosi", "p": "Orosi Lodge", "txt": "Giornata al parco termale (aperto 8–21). Portare il costume.", "links": [["Termales Hacienda Orosi", "https://maps.google.com/?cid=3820365871551901751"]], "tag": "prenotato"}, {"d": "2027-01-09", "w": "Sab", "n": "9", "t": "Verso San Gerardo de Dota", "p": "Trogon Lodge", "txt": "Si sale oltre i 2.000 m: la sera fa freddo, tenere a portata il pile.", "links": [["Trogon Lodge", "https://maps.google.com/?cid=14988059017342762294"]], "tag": ""}, {"d": "2027-01-10", "w": "Dom", "n": "10", "t": "Alla ricerca del quetzal", "p": "Trogon Lodge", "txt": "I quetzal si vedono meglio all'alba, con una guida. Binocolo!", "links": [["Parque Nacional Los Quetzales", "https://maps.google.com/?cid=12000230395234132295"]], "tag": ""}, {"d": "2027-01-11", "w": "Lun", "n": "11", "t": "Verso Uvita", "p": "Tropical Beach Hotel", "txt": "Discesa verso la costa del Pacifico. Hotel a pochi passi dalla spiaggia.", "links": [["Tropical Beach Hotel", "https://maps.google.com/?cid=2062127835206296395"]], "tag": ""}, {"d": "2027-01-12", "w": "Mar", "n": "12", "t": "Balene a Marino Ballena", "p": "Tropical Beach Hotel", "txt": "Tour delle balene in barca (da prenotare). Oggi Manuel Antonio è chiuso.", "links": [["Parque Nacional Marino Ballena", "https://maps.google.com/?cid=17744849883982633721"]], "tag": "proposta"}, {"d": "2027-01-13", "w": "Mer", "n": "13", "t": "Gita a Manuel Antonio", "p": "Tropical Beach Hotel", "txt": "Circa 1h15 da Uvita. Biglietti solo online, con passaporto. Niente cibo da fuori, niente spray, solo borraccia.", "links": [["Parque Nacional Manuel Antonio", "https://maps.google.com/?cid=10801427657197898374"]], "tag": "proposta"}, {"d": "2027-01-14", "w": "Gio", "n": "14", "t": "Check-out da Uvita", "p": "", "txt": "Ultimo giorno a Uvita.", "links": [["Tropical Beach Hotel", "https://maps.google.com/?cid=2062127835206296395"]], "tag": ""}], "todo": [["mant", "Biglietti online di Manuel Antonio", "con passaporto, il parco è chiuso il martedì", false], ["balene", "Prenotare il tour delle balene a Uvita", "", false], ["bag", "Controllare la franchigia bagaglio del volo", "", true], ["kml", "Importare il KML in Google My Maps", "", true], ["volo", "Volo San José → Tortuguero", "", true], ["hotel", "Tutti gli hotel prenotati", "", true], ["tourt", "Tour del Parque Tortuguero (6 gennaio)", "", true], ["terme", "Ingresso alle Termales Hacienda Orosi", "", true], ["trogon", "Conferma del Trogon Lodge per due", "", true], ["canc", "Deciso sulle prenotazioni cancellabili", "", true]], "packing": [["Documenti e soldi", [["pass", "Passaporto", "serve anche per i biglietti dei parchi", false], ["bigl", "Biglietti aerei e volo per Tortuguero", "anche offline sul telefono", false], ["pren", "Prenotazioni degli hotel", "codici nella sezione Info", false], ["ass", "Assicurazione di viaggio", "polizza e numero di emergenza", true], ["usd", "Qualche dollaro in tagli piccoli", "colones da prelevare il 4", false], ["fotop", "Foto del passaporto sul telefono", "", false]]], ["Bagaglio", [["borsa", "Borsa morbida, non troppo pesante", "volo Sansa: di solito 14 kg in stiva + 4,5 kg a mano", false], ["zaino", "Zaino Decathlon NH100 da 20 L", "da giorno e bagaglio a mano; non è impermeabile", false], ["zip", "Sacchetti zip", "per documenti ed elettronica", false]]], ["Caldo e umido", [["mag", "Magliette e pantaloni leggeri", "meglio ad asciugatura rapida", false], ["manl", "Maniche lunghe leggere", "contro le zanzare, la sera", false], ["cost", "2 costumi da bagno", "terme di Orosi e mare a Uvita", false], ["sand", "Sandali o ciabatte", "", false], ["capp", "Cappello e occhiali da sole", "", false], ["pioggia", "Giacca antipioggia Decathlon NH500", "a Tortuguero piove anche a gennaio", false]]], ["Fresco in montagna", [["pile", "Pile", "San Gerardo de Dota è oltre 2.000 m", false], ["pantl", "Pantaloni lunghi", "", false], ["berr", "Berretto e calze calde", "di notte può fare freddo", false]]], ["Scarpe", [["trek", "Scarpe NORTIV 8 da trekking leggere", "per sentieri e passeggiate", false], ["skech", "Skechers", "ricambio asciutto e per la sera", false], ["sacq", "Sandali con cinturino", "per mare, barca e terme", false]]], ["Salute", [["rep", "Repellente in crema o lozione", "a Manuel Antonio gli spray sono vietati", false], ["sole", "Crema solare alta protezione, non spray", "", false], ["farm", "Farmaci personali", "", false], ["kit", "Kit base", "antidiarroico, antistaminico, cerotti, disinfettante", false], ["mare", "Pastiglie per il mal di mare", "per il tour delle balene", false], ["dopo", "Doposole", "", false]]], ["Elettronica", [["adatt", "Adattatore prese tipo A/B", "in Costa Rica 120 V, prese americane", false], ["pb", "Power bank", "", false], ["bino", "Binocolo", "per quetzal e animali nel parco", false], ["esim", "Mappe offline o eSIM", "", true]]], ["Varie", [["asc", "Asciugamano in microfibra", "", false]]]], "hotels": [["3–5 gen", "Hotel Barceló San José", "", "+506 2220 2034", "https://maps.google.com/?cid=1770626774064821954"], ["5–7 gen", "Casa Marbella, Tortuguero", "Booking 6102539315", "+506 2709 8011", "https://maps.google.com/?cid=18089958473496189929"], ["7–9 gen", "Orosi Lodge", "HQU0W0V", "+506 2533 3578", "https://maps.google.com/?cid=10864878592233111641"], ["9–11 gen", "Trogon Lodge", "IFRQEK8", "+506 2293 8181", "https://maps.google.com/?cid=14988059017342762294"], ["11–14 gen", "Tropical Beach Hotel, Uvita", "Booking 5966406345", "+506 8701 6446", "https://maps.google.com/?cid=2062127835206296395"]]}</script>
+<script type="application/json" id="data">{"costs": [["Volo Lufthansa (1.430,97 + 21 €)", 1451.97, "€", "mio"], ["Assicurazione Heymondo", 69.47, "€", "mio"], ["eSIM GigSky", 23.15, "€", "mio"], ["Hotel Barceló, San José", 222, "€", "hotel"], ["Voli interni", 329, "$", "mio", 0.89238], ["Casa Marbella, Tortuguero", 146.90, "$", "comune", 0, "metà, da confermare"], ["Orosi Lodge", 169.50, "$", "comune"], ["Terme Hacienda Orosi", 60000, "₡", "comune"], ["Trogon Lodge", 474.60, "$", "comune"], ["Tropical Beach Hotel, Uvita", 183, "€", "hotel"]], "prev": [["Tour di Tortuguero, canali e sentieri", 35, "$", true], ["Biglietto del Parque Tortuguero", 16.95, "$", true], ["Tour dei quetzal al Trogon Lodge", 59, "$", true], ["Benzina, metà (stima su 700 km)", 50, "€", true], ["Biglietto del Parque Los Quetzales", 11.30, "$", false], ["Tour delle balene a Uvita", 85, "$", false], ["Manuel Antonio, ingresso e guida", 48, "$", false]], "cambi": {"€": 1, "$": 0.935, "₡": 0.00208705}, "shop": [["pile", "Pile di peso medio", "zip intera, da provare sotto la giacca", false], ["calze", "2-3 paia di calze da trekking leggere", "sintetiche o di merino, non di cotone", false], ["bino", "Binocolo", "8x32 o 8x42, per quetzal e animali nei parchi", false], ["mutande", "Mutande", "meglio traspiranti e ad asciugatura rapida", false], ["nortiv", "Scarpe NORTIV 8, 40 Larga", "ordinate il 27 dicembre: spuntare quando arrivano e vanno bene", false]], "days": [{"d": "2027-01-03", "w": "Dom", "n": "3", "t": "Arrivo a San José", "p": "Hotel Barceló San José", "txt": "Arrivo la sera. Cena inclusa in hotel.", "links": [["Hotel Barceló", "https://maps.google.com/?cid=1770626774064821954"]], "tag": "notte 1"}, {"d": "2027-01-04", "w": "Lun", "n": "4", "t": "Giornata a San José", "p": "Hotel Barceló San José", "txt": "Prelievo dei colones (le banche sono aperte): 50.000–100.000 in banconote piccole per Tortuguero. Scegliere sempre l'addebito in colones.", "links": [["Banco Nacional La Uruca", "https://maps.google.com/?cid=623492276244778955"]], "tag": "contanti"}, {"d": "2027-01-05", "w": "Mar", "n": "5", "t": "Volo per Tortuguero", "p": "Casa Marbella", "txt": "Volo la mattina da SJO su un aereo piccolo: al check-in pesano bagagli e passeggeri. Hotel nel villaggio, davanti alla chiesa.", "links": [["Casa Marbella", "https://maps.google.com/?cid=18089958473496189929"]], "tag": "volo"}, {"d": "2027-01-06", "w": "Mer", "n": "6", "t": "Tour del Parque Tortuguero", "p": "Casa Marbella", "txt": "Tour dei canali in barca elettrica o canoa dalle 5:45 alle 8:45, poi sentieri a piedi dalle 10 alle 12. Il biglietto del parco è a parte: comprarlo prima, online. Nel villaggio molti locali accettano solo contanti.", "links": [["Parque Nacional Tortuguero", "https://maps.google.com/?cid=7743496548239477356"], ["Biglietti SINAC", "https://serviciosenlinea.sinac.go.cr"]], "tag": "prenotato"}, {"d": "2027-01-07", "w": "Gio", "n": "7", "t": "Verso Orosi", "p": "Orosi Lodge", "txt": "Trasferimento nella valle di Orosi, tra piantagioni di caffè e vulcani.", "links": [["Orosi Lodge", "https://maps.google.com/?cid=10864878592233111641"]], "tag": ""}, {"d": "2027-01-08", "w": "Ven", "n": "8", "t": "Terme Hacienda Orosi", "p": "Orosi Lodge", "txt": "Giornata al parco termale (aperto 8–21). Portare il costume.", "links": [["Termales Hacienda Orosi", "https://maps.google.com/?cid=3820365871551901751"]], "tag": "prenotato"}, {"d": "2027-01-09", "w": "Sab", "n": "9", "t": "Verso San Gerardo de Dota", "p": "Trogon Lodge", "txt": "Si sale oltre i 2.000 m: la sera fa freddo, tenere a portata il pile.", "links": [["Trogon Lodge", "https://maps.google.com/?cid=14988059017342762294"]], "tag": ""}, {"d": "2027-01-10", "w": "Dom", "n": "10", "t": "Alla ricerca del quetzal", "p": "Trogon Lodge", "txt": "Tour guidato dei quetzal con il Trogon Lodge, di solito all'alba: orario e prezzo da confermare con il lodge. Binocolo!", "links": [["Parque Nacional Los Quetzales", "https://maps.google.com/?cid=12000230395234132295"]], "tag": "tour"}, {"d": "2027-01-11", "w": "Lun", "n": "11", "t": "Verso Uvita", "p": "Tropical Beach Hotel", "txt": "Discesa verso la costa del Pacifico. Hotel a pochi passi dalla spiaggia.", "links": [["Tropical Beach Hotel", "https://maps.google.com/?cid=2062127835206296395"]], "tag": ""}, {"d": "2027-01-12", "w": "Mar", "n": "12", "t": "Balene a Marino Ballena", "p": "Tropical Beach Hotel", "txt": "Tour delle balene in barca (da prenotare). Oggi Manuel Antonio è chiuso.", "links": [["Parque Nacional Marino Ballena", "https://maps.google.com/?cid=17744849883982633721"]], "tag": "in forse"}, {"d": "2027-01-13", "w": "Mer", "n": "13", "t": "Gita a Manuel Antonio", "p": "Tropical Beach Hotel", "txt": "Circa 1h15 da Uvita. Biglietti solo online, con passaporto. Niente cibo da fuori, niente spray, solo borraccia.", "links": [["Parque Nacional Manuel Antonio", "https://maps.google.com/?cid=10801427657197898374"]], "tag": "in forse"}, {"d": "2027-01-14", "w": "Gio", "n": "14", "t": "Check-out da Uvita", "p": "", "txt": "Ultimo giorno a Uvita.", "links": [["Tropical Beach Hotel", "https://maps.google.com/?cid=2062127835206296395"]], "tag": ""}], "todo": [["tortb", "Comprare online i biglietti del Parque Tortuguero", "per il tour del 6 mattina: sito SINAC, settore canali, serve il passaporto, circa 17 $ a testa", false], ["mant", "Biglietti online di Manuel Antonio", "con passaporto, il parco è chiuso il martedì", false], ["balene", "Prenotare il tour delle balene a Uvita", "", false], ["bag", "Controllare la franchigia bagaglio del volo", "", true], ["kml", "Importare il KML in Google My Maps", "", true], ["volo", "Volo San José → Tortuguero", "", true], ["hotel", "Tutti gli hotel prenotati", "", true], ["tourt", "Tour del Parque Tortuguero (6 gennaio)", "", true], ["terme", "Ingresso alle Termales Hacienda Orosi", "", true], ["trogon", "Conferma del Trogon Lodge per due", "", true], ["canc", "Deciso sulle prenotazioni cancellabili", "", true]], "packing": [["Documenti e soldi", [["pass", "Passaporto", "serve anche per i biglietti dei parchi", false], ["bigl", "Biglietti aerei e volo per Tortuguero", "anche offline sul telefono", false], ["pren", "Prenotazioni degli hotel", "codici nella sezione Info", false], ["ass", "Assicurazione di viaggio", "polizza e numero di emergenza", true], ["usd", "Qualche dollaro in tagli piccoli", "colones da prelevare il 4", false], ["fotop", "Foto del passaporto sul telefono", "", false]]], ["Bagaglio", [["borsa", "Borsa morbida, non troppo pesante", "volo Sansa: di solito 14 kg in stiva + 4,5 kg a mano", false], ["zaino", "Zaino Decathlon NH100 da 20 L", "da giorno e bagaglio a mano; non è impermeabile", false], ["zip", "Sacchetti zip", "per documenti ed elettronica", false]]], ["Caldo e umido", [["mag", "Magliette e pantaloni leggeri", "meglio ad asciugatura rapida", false], ["manl", "Maniche lunghe leggere", "contro le zanzare, la sera", false], ["cost", "2 costumi da bagno", "terme di Orosi e mare a Uvita", false], ["sand", "Sandali o ciabatte", "", false], ["capp", "Cappello e occhiali da sole", "", false], ["pioggia", "Giacca antipioggia Decathlon NH500", "a Tortuguero piove anche a gennaio", false]]], ["Fresco in montagna", [["pile", "Pile", "San Gerardo de Dota è oltre 2.000 m", false], ["pantl", "Pantaloni lunghi", "", false], ["berr", "Berretto e calze calde", "di notte può fare freddo", false]]], ["Scarpe", [["trek", "Scarpe NORTIV 8 da trekking leggere", "per sentieri e passeggiate", false], ["skech", "Skechers", "ricambio asciutto e per la sera", false], ["sacq", "Sandali con cinturino", "per mare, barca e terme", false]]], ["Salute", [["rep", "Repellente in crema o lozione", "a Manuel Antonio gli spray sono vietati", false], ["sole", "Crema solare alta protezione, non spray", "", false], ["farm", "Farmaci personali", "", false], ["kit", "Kit base", "antidiarroico, antistaminico, cerotti, disinfettante", false], ["mare", "Pastiglie per il mal di mare", "per il tour delle balene", false], ["dopo", "Doposole", "", false]]], ["Elettronica", [["adatt", "Adattatore prese tipo A/B", "in Costa Rica 120 V, prese americane", false], ["pb", "Power bank", "", false], ["bino", "Binocolo", "per quetzal e animali nel parco", false], ["esim", "Mappe offline o eSIM", "", true]]], ["Varie", [["asc", "Asciugamano in microfibra", "", false]]]], "hotels": [["3–5 gen", "Hotel Barceló San José", "", "+506 2220 2034", "https://maps.google.com/?cid=1770626774064821954"], ["5–7 gen", "Casa Marbella, Tortuguero", "Booking 6102539315", "+506 2709 8011", "https://maps.google.com/?cid=18089958473496189929"], ["7–9 gen", "Orosi Lodge", "HQU0W0V", "+506 2533 3578", "https://maps.google.com/?cid=10864878592233111641"], ["9–11 gen", "Trogon Lodge", "IFRQEK8", "+506 2293 8181", "https://maps.google.com/?cid=14988059017342762294"], ["11–14 gen", "Tropical Beach Hotel, Uvita", "Booking 5966406345", "+506 8701 6446", "https://maps.google.com/?cid=2062127835206296395"]]}</script>
 <script>
 {
 const DATA = JSON.parse(document.getElementById('data').textContent);
@@ -467,6 +488,7 @@ document.getElementById('days').innerHTML = DATA.days.map(d => {
     <div><h3>${esc(d.t)}${tag}</h3>
     ${d.p ? `<div class="stay">Notte: ${esc(d.p)}</div>` : ''}
     <p>${esc(d.txt)}</p>
+    <div class="wx" data-d="${esc(d.d)}"></div>
     <div class="links">${d.links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div></div>
   </article>`;
 }).join('');
@@ -474,9 +496,75 @@ if (!location.hash && todayStr >= '2027-01-03' && todayStr <= '2027-01-14') {
   const t = document.querySelector('.day.today'); if (t) setTimeout(() => t.scrollIntoView({block:'center'}), 300);
 }
 
+// meteo: dati Open-Meteo, letti direttamente dove il browser può, altrimenti dalla copia nel db
+const WX_PLACES = [['San José',9.9489,-84.1086],['Tortuguero',10.5425,-83.5023],['Orosi',9.7986,-83.8541],['San Gerardo de Dota',9.5510,-83.8040],['Uvita',9.1630,-83.7360],['Manuel Antonio',9.3920,-84.1370]];
+const WX_DAY = {'03':0,'04':0,'05':1,'06':1,'07':2,'08':2,'09':3,'10':3,'11':4,'12':4,'13':5,'14':4};
+const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=' + WX_PLACES.map(p => p[1]).join() + '&longitude=' + WX_PLACES.map(p => p[2]).join() + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=America%2FCosta_Rica&forecast_days=16';
+const wxIcon = k => {
+  const sun = '<circle cx="12" cy="12" r="5.5" fill="#FFD166"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>';
+  const cloud = '<path d="M7 17.5a4 4 0 0 1-.4-8A5.5 5.5 0 0 1 17 8.6a4.5 4.5 0 0 1 .5 8.9z" fill="#DCEBF2"/>';
+  const drops = '<path d="M8 19.5l-1 3M12.5 19.5l-1 3M17 19.5l-1 3" stroke="#2C8FBF"/>';
+  const bolt = '<path d="M13 13l-3 5h3.5L11 23" stroke="#E63946"/>';
+  const part = '<circle cx="16.5" cy="7.5" r="5" fill="#FFD166"/>' + cloud;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${{sun, part, cloud, rain: cloud + drops, storm: cloud + bolt}[k]}</svg>`;
+};
+const wxText = c => c <= 1 ? ['sun','sereno'] : c === 2 ? ['part','parzialmente nuvoloso'] : c === 3 ? ['cloud','coperto'] : c <= 48 ? ['cloud','nebbia'] : c <= 57 ? ['rain','pioviggine'] : c <= 67 ? ['rain', c >= 65 ? 'pioggia forte' : 'pioggia'] : c <= 77 ? ['rain','neve'] : c <= 82 ? ['rain','rovesci'] : ['storm','temporali'];
+let wx = null;
+try { wx = JSON.parse(localStorage.getItem('cr27-meteo') || 'null'); } catch (e) {}
+function wxRender() {
+  const at = wx ? new Date(wx.updated) : null;
+  document.querySelectorAll('.wx').forEach(el => {
+    const date = el.dataset.d, i = WX_DAY[date.slice(8)], place = WX_PLACES[i][0];
+    const r = wx && wx.places && wx.places[i] && wx.places[i][date];
+    el.classList.toggle('none', !r);
+    if (!r || r.slice(0, 3).some(v => v === null || !isFinite(v))) {
+      const first = new Date(2027, 0, Number(date.slice(8)) - 15);
+      el.classList.add('none');
+      el.textContent = today0 < first ? `Meteo ${place}: previsione disponibile dal ${first.toLocaleDateString('it-IT', {day:'numeric', month:'long'})}` : `Meteo ${place}: previsione non disponibile per ora`;
+      return;
+    }
+    const t = wxText(Number(r[0])), prob = r[3] === null ? '' : ` · prob. pioggia ${Math.round(r[3])}%`, mm = r[4] >= 1 ? ` (${Math.round(r[4])} mm)` : '';
+    el.innerHTML = `${wxIcon(t[0])}<b>${Math.round(r[2])}–${Math.round(r[1])} °C</b><span>${esc(place)}: ${t[1]}${prob}${mm}</span>`;
+  });
+  document.getElementById('wxat').textContent = at && !isNaN(at) ? `Aggiornate ${at.toLocaleString('it-IT', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'})}. ` : '';
+}
+function wxTake(v) {
+  if (!v || !Array.isArray(v.places) || isNaN(new Date(v.updated)) || (wx && new Date(v.updated) <= new Date(wx.updated))) return;
+  wx = {updated: v.updated, places: v.places};
+  try { localStorage.setItem('cr27-meteo', JSON.stringify(wx)); } catch (e) {}
+  wxRender();
+}
+async function wxFetch() {
+  try {
+    const res = await fetch(WX_URL); if (!res.ok) return;
+    const list = await res.json();
+    wxTake({updated: new Date().toISOString(), places: list.map(l => Object.fromEntries(l.daily.time.map((d, i) => [d, [l.daily.weather_code[i], l.daily.temperature_2m_max[i], l.daily.temperature_2m_min[i], l.daily.precipitation_probability_max[i], l.daily.precipitation_sum[i]]])))});
+  } catch (e) {}
+}
+wxRender();
+wxFetch(); setInterval(wxFetch, 3600000);
+
 // hotels
 document.getElementById('hotels').innerHTML = DATA.hotels.map(h =>
   `<tr><td class="d">${esc(h[0])}</td><td><a href="${esc(h[4])}" target="_blank" rel="noopener">${esc(h[1])}</a></td><td>${esc(h[2])}</td><td class="nowrap">${esc(h[3])}</td></tr>`).join('');
+
+// costi
+{
+  const f = n => n.toLocaleString('it-IT', {minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always'});
+  const f0 = n => Math.round(n).toLocaleString('it-IT', {useGrouping: 'always'});
+  // quota: le spese "mio" e "hotel" per intero, le altre a metà
+  const quota = c => c[1] * (c[4] || DATA.cambi[c[2]]) / (c[3] === 'mio' || c[3] === 'hotel' ? 1 : 2);
+  const sum = k => DATA.costs.filter(c => c[3] === k).reduce((a, c) => a + quota(c), 0);
+  const stato = {mio: 'già pagato', hotel: 'da pagare in hotel', comune: 'metà, da dare'};
+  document.getElementById('costs').innerHTML = DATA.costs.map(c => `<tr><td><b>${esc(c[0])}</b></td><td class="nowrap">${c[2] === '₡' ? f0(c[1]) : f(c[1])} ${esc(c[2])}</td><td class="d">${c[2] !== '€' ? '~ ' : ''}${f(quota(c))} €</td><td>${esc(c[5] || stato[c[3]])}</td></tr>`).join('');
+  const box = (t, n, bg) => `<div style="background:${bg};border:3px solid var(--line);border-radius:14px;padding:10px 14px"><div style="font-weight:800">${t}</div><div style="font:600 30px/1.2 Fredoka,Nunito,sans-serif">${n} €</div></div>`;
+  document.getElementById('saldo').innerHTML = box('Già pagato', f0(sum('mio')), 'var(--soft)') + box('Da pagare in hotel', f0(sum('hotel')), 'var(--soft)') + box('Da dare a Valentina', f0(sum('comune')), 'var(--soft)') + `<div style="color:#24343C;display:grid">${box('Costo totale al 27/12/2026', f0(sum('mio') + sum('hotel') + sum('comune')), 'var(--sun)')}</div>`;
+  // spese previste, a testa: [voce, importo, valuta, sicuro]
+  const pe = c => c[1] * DATA.cambi[c[2]], ps = k => DATA.prev.filter(c => c[3] === k).reduce((a, c) => a + pe(c), 0);
+  document.getElementById('prev').innerHTML = DATA.prev.map(c => `<tr><td><b>${esc(c[0])}</b></td><td class="nowrap">${f(c[1])} ${esc(c[2])}</td><td class="d">~ ${f0(pe(c))} €</td><td><span class="tag" style="margin:0;${c[3] ? '' : 'background:var(--soft);color:var(--ink)'}">${c[3] ? 'sicuro' : 'in forse'}</span></td></tr>`).join('');
+  const oggi = sum('mio') + sum('hotel') + sum('comune');
+  document.getElementById('stima').innerHTML = `Costo totale di oggi più le spese sicure: <b>circa ${f0(oggi + ps(true))} €</b>. Con anche quelle in forse: <b>circa ${f0(oggi + ps(true) + ps(false))} €</b>.`;
+}
 
 // checklist state: defaults + overrides (shared via db when available, else this device)
 const defaults = {};
