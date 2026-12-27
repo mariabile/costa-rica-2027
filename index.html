@@ -152,6 +152,20 @@ table{font-size:16px}th{font-size:15px}
 .wx svg{width:56px;height:56px;grid-row:1/4;--ink:light-dark(#24343C,#FFFFFF)}.wx b{font-family:Fredoka,Nunito,sans-serif;font-size:28px;line-height:1.15;font-weight:600}
 .wx span{display:block}.wx.none{display:block;font-size:17px;font-weight:700}
 .wxnote{color:var(--muted);font-weight:600;margin:16px 0 0}
+@media(max-width:700px){
+ html{scroll-padding-top:122px}
+ nav .scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px;overflow:visible}
+ nav a{justify-content:center;text-align:center;padding:4px;min-height:44px;font-size:15px;line-height:1.1}
+ nav .lungo{display:none}
+}
+@media(min-width:701px){nav .corto{display:none}}
+@media(max-width:600px){
+ .conti tr{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding-block:9px}
+ .conti td{padding:0;font-size:16px}.conti td::before{display:none}
+ .conti td:nth-child(1){order:1}.conti td:nth-child(3){order:2;text-align:end;font-size:18px}
+ .conti td:nth-child(2){order:3;color:var(--muted);font-size:15px}.conti td:nth-child(4){order:4;text-align:end;color:var(--muted);font-size:15px}
+}
+@media(min-width:350px) and (max-width:600px){#saldo{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -375,7 +389,7 @@ table{font-size:16px}th{font-size:15px}
 </header>
 
 <nav aria-label="Sezioni"><div class="scroll">
- <a href="#giorni">Giorno per giorno</a><a href="#comprare">Da comprare</a><a href="#valigia">Valigia</a><a href="#dafare">Da fare</a><a href="#costi">Costi</a><a href="#info">Hotel e info</a>
+ <a href="#giorni"><span class="lungo">Giorno per giorno</span><span class="corto">Giorni</span></a><a href="#comprare">Da comprare</a><a href="#valigia">Valigia</a><a href="#dafare">Da fare</a><a href="#costi">Costi</a><a href="#info">Hotel e info</a>
 </div></nav>
 
 <main>
@@ -407,12 +421,12 @@ table{font-size:16px}th{font-size:15px}
  <div class="card">
   <h3>Spese finora</h3>
   <div id="saldo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:4px 0 16px"></div>
-  <table class="stack"><thead><tr><th>Voce</th><th>Prezzo intero</th><th>Quota</th><th>Stato</th></tr></thead><tbody id="costs"></tbody></table>
+  <table class="stack conti"><thead><tr><th>Voce</th><th>Prezzo intero</th><th>Quota</th><th>Stato</th></tr></thead><tbody id="costs"></tbody></table>
   <p class="wxnote">Il segno ~ indica un importo convertito: 1 $ = 0,935 € (cambio del 24 dicembre) e 448 colones per dollaro; voli interni a 0,892 € (cambio del 9 ottobre, comprati l'11). Da confermare se Casa Marbella è già stata pagata.</p>
  </div>
  <div class="card" style="margin-top:16px">
   <h3>Spese previste</h3>
-  <table class="stack"><thead><tr><th>Voce</th><th>A testa</th><th>Euro</th><th>Stato</th></tr></thead><tbody id="prev"></tbody></table>
+  <table class="stack conti"><thead><tr><th>Voce</th><th>A testa</th><th>Euro</th><th>Stato</th></tr></thead><tbody id="prev"></tbody></table>
   <p id="stima" style="background:var(--soft);border-radius:12px;padding:12px 14px;margin:16px 0 0"></p>
   <p class="wxnote">Prezzi trovati online, da confermare: quello dei quetzal viene da un'agenzia, non dal Trogon Lodge. Pasti esclusi.</p>
  </div>
