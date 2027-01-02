@@ -151,7 +151,7 @@ table{font-size:16px}th{font-size:15px}
 .wx{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 14px;align-items:center;background:light-dark(#D6F0FB,#1D4C63);color:light-dark(#0F2C3B,#FFFFFF);border:2px solid light-dark(#24343C,#8CC4DC);border-radius:14px;padding:12px 14px;margin:12px 0 14px;font-size:18px;line-height:1.35;font-weight:700}
 .wx svg{width:56px;height:56px;grid-row:1/4;--ink:light-dark(#24343C,#FFFFFF)}.wx b{font-family:Fredoka,Nunito,sans-serif;font-size:28px;line-height:1.15;font-weight:600}
 .wx span{display:block}.wx.none{display:block;font-size:17px;font-weight:700}
-.wx{margin-bottom:4px!important}.wxl{display:flex;flex-wrap:wrap;gap:0 18px;margin:0 0 10px;font-weight:700;font-size:16px}.wxl a{color:inherit;min-height:40px;display:inline-flex;align-items:center;text-underline-offset:3px}
+.wx{margin-bottom:4px!important}.wxl{display:flex;flex-wrap:wrap;gap:0 18px;margin:0 0 10px;font-weight:700;font-size:16px}.wxl span{min-height:32px;display:inline-flex;align-items:center}.wxl a{color:inherit;min-height:40px;display:inline-flex;align-items:center;text-underline-offset:3px}
 .wxnote{color:var(--muted);font-weight:600;margin:16px 0 0}
 @media(max-width:700px){
  html{scroll-padding-top:122px}
@@ -397,7 +397,7 @@ table{font-size:16px}th{font-size:15px}
 <section class="band" id="giorni"><div class="wrap">
  <div class="h2row"><h2>Giorno per giorno</h2><span class="note">Tocca un posto per aprirlo in Google Maps</span></div>
  <div class="days" id="days"></div>
- <p class="wxnote"><span id="wxat"></span>Previsioni di <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>: oltre i 7 giorni sono solo indicative. Per il giorno stesso guarda l'IMN, il servizio meteo nazionale: sotto ogni tappa c'è la zona da cercare nella sua pagina, in spagnolo. C'è anche la sua <a href="https://www.imn.ac.cr/en/web/imn/tendencia-semanal" target="_blank" rel="noopener">tendenza della settimana</a>, in inglese.</p>
+ <p class="wxnote"><span id="wxat"></span>Previsioni di <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>: oltre i 7 giorni sono solo indicative. L'affidabilità è buona fino a 3 giorni prima, discreta fino a 6, poi è solo una tendenza: le previsioni migliorano man mano che il giorno si avvicina. Il link a Yr, il servizio meteo norvegese (in inglese), si apre già sul giorno della tappa. Il giorno stesso compare anche l'IMN, il servizio meteo nazionale, in spagnolo.</p>
 </div></section>
 
 <section class="band todo" id="comprare" style="background:var(--soft)"><div class="wrap">
@@ -518,9 +518,17 @@ const WX_DAY = {'03':0,'04':0,'05':1,'06':1,'07':2,'08':2,'09':3,'10':3,'11':4,'
 const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=' + WX_PLACES.map(p => p[1]).join() + '&longitude=' + WX_PLACES.map(p => p[2]).join() + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=America%2FCosta_Rica&forecast_days=16';
 // zone delle previsioni IMN, nello stesso ordine di WX_PLACES
 const WX_IMN = ['Valle Central','Caribe Norte','Valle Central','Valle Central e Pacífico Sur','Pacífico Sur','Pacífico Central'];
+// giorno attuale in Costa Rica: Yr apre il giorno N contando da oggi (0-8), l'IMN copre solo la giornata in corso
+const crToday = Date.parse(new Intl.DateTimeFormat('en-CA', {timeZone:'America/Costa_Rica', year:'numeric', month:'2-digit', day:'2-digit'}).format(now));
 document.querySelectorAll('.wxl').forEach(el => {
-  const i = WX_DAY[el.dataset.d.slice(8)], [place, lat, lon] = WX_PLACES[i];
-  el.innerHTML = `<a href="https://www.imn.ac.cr/web/imn/reporte-pronostico-regional" target="_blank" rel="noopener">IMN: ${esc(WX_IMN[i])}</a><a href="https://www.windy.com/${lat}/${lon}?rain,${lat},${lon},9" target="_blank" rel="noopener">Windy: ${esc(place)}</a>`;
+  const date = el.dataset.d, i = WX_DAY[date.slice(8)], [, lat, lon] = WX_PLACES[i];
+  const n = Math.round((Date.parse(date) - crToday)/86400000), g = Number(date.slice(8));
+  if (n < 0) return;
+  const aff = n <= 3 ? 'buona' : n <= 6 ? 'discreta' : 'bassa, solo tendenza';
+  const day = t => new Date(t).toLocaleDateString('it-IT', {day:'numeric', month:'long', timeZone:'UTC'});
+  el.innerHTML = `<span>Affidabilità: ${aff}</span>`
+    + (n <= 8 ? `<a href="https://www.yr.no/en/forecast/hourly-table/${lat},${lon}?i=${n}" target="_blank" rel="noopener">Dettaglio su Yr: ${g} gennaio</a>` : `<span>Dettaglio su Yr dal ${day(Date.parse(date) - 8*86400000)}</span>`)
+    + (n === 0 ? `<a href="https://www.imn.ac.cr/web/imn/reporte-pronostico-regional" target="_blank" rel="noopener">IMN di oggi: ${esc(WX_IMN[i])}</a>` : '');
 });
 const wxIcon = k => {
   const sun = '<circle cx="12" cy="12" r="5.5" fill="#FFD166"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>';
